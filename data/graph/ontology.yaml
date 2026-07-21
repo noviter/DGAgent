@@ -1,0 +1,29 @@
+node_types:
+  OrgUnit: 处室或单位
+  Responsibility: 处室职责
+  BusinessMatter: 业务事项
+  Process: 业务流程
+  ProcessNode: 流程节点
+  Role: 用户角色
+  System: 业务系统
+  Module: 系统模块
+  DataResource: 数据资源
+  TableField: 表字段
+  BusinessStage: 业务阶段
+  EvidenceChunk: 证据片段
+edge_types:
+  HAS_RESPONSIBILITY: 处室拥有职责
+  RESPONSIBLE_FOR: 处室主责事项
+  PARTICIPATES_IN: 协同处室参与事项
+  HAS_PROCESS: 事项包含流程
+  HAS_NODE: 流程包含节点
+  HANDLED_BY: 流程节点办理主体
+  SUPPORTED_BY: 事项由系统支撑
+  USES_SYSTEM_AT_STEP: 流程节点使用系统
+  HAS_MODULE: 系统包含模块
+  USES_DATA: 系统使用数据资源
+  PRODUCES_DATA: 流程节点或事项产生数据资源
+  CONSUMES_DATA: 流程节点或事项消费数据资源
+  HAS_FIELD: 数据资源包含字段
+  BELONGS_TO_STAGE: 事项、流程或节点属于业务阶段
+  EVIDENCED_BY: 节点或关系由证据支撑

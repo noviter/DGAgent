@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: highway_agent
+      POSTGRES_USER: highway
+      POSTGRES_PASSWORD: highway_dev_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U highway -d highway_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  fuseki:
+    build:
+      context: deploy/fuseki
+      args:
+        JENA_VERSION: "6.0.0"
+    command: ["--tdb2", "--update", "--loc", "databases/DB2", "/highway"]
+    ports:
+      - "3030:3030"
+    volumes:
+      - fuseki_data:/fuseki/databases
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - 'http://127.0.0.1:3030/highway/query?query=ASK%7B%7D' >/dev/null 2>&1"]
+      interval: 8s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://highway:highway_dev_password@postgres:5432/highway_agent
+      FUSEKI_URL: http://fuseki:3030
+      FUSEKI_DATASET: highway
+      CORS_ORIGINS: http://127.0.0.1:5173,http://localhost:5173
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fuseki:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && python -m scripts.load_fuseki && uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 8s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  fuseki_data:

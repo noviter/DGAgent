@@ -1,0 +1,11 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+export default createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', name: 'workbench', component: () => import('./views/WorkbenchView.vue') },
+    { path: '/graph', name: 'graph', component: () => import('./views/EvidenceGraphView.vue') },
+    { path: '/mappings', name: 'mappings', component: () => import('./views/MappingReviewView.vue') },
+    { path: '/imports', name: 'imports', component: () => import('./views/ImportView.vue') },
+  ],
+})

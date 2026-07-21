@@ -1,0 +1,6 @@
+{
+  "conforms": true,
+  "triples": 25821,
+  "graph_file": "highway-knowledge.ttl",
+  "report_file": "shacl-report.txt"
+}

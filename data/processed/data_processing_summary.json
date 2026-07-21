@@ -1,0 +1,178 @@
+{
+  "source_files": 35,
+  "org_units": 9,
+  "business_matters": 278,
+  "processes": 34,
+  "process_nodes": 187,
+  "systems": 6,
+  "data_resources": 118,
+  "data_resource_fields": 3275,
+  "digital_status_counts": {
+    "无": 119,
+    "有": 35,
+    "缺失": 121,
+    "待确认": 3
+  },
+  "semantic_mappings": 572,
+  "join_anchors": 9,
+  "evidence_chunks": 5438,
+  "graph_nodes": 9382,
+  "graph_edges": 12247,
+  "rdf": {
+    "conforms": true,
+    "triples": 25821,
+    "graph_file": "highway-knowledge.ttl",
+    "report_file": "shacl-report.txt"
+  },
+  "fixture_records": 0,
+  "missing_expected_archive": true,
+  "parse_notes": [
+    {
+      "source_id": "SRC9F5F0E1EC3",
+      "source_name": "养护数据库设计说明书.pdf",
+      "pages_total": 116,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRCD85C853B94",
+      "source_name": "养护概要设计说明书.pdf",
+      "pages_total": 70,
+      "pages_parsed": 70,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRC1EE873AAA5",
+      "source_name": "江西省公路养护综合监管系统升级改造采购项目-详细设计说明书.pdf",
+      "pages_total": 302,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRC71E7D7B4D3",
+      "source_name": "江西省公路养护综合监管系统升级改造采购项目-需求规格说明书.pdf",
+      "pages_total": 132,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRCBD10AC0C81",
+      "source_name": "江西省公路水路资产管理系统-数据库设计说明书.pdf",
+      "pages_total": 83,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRC709958A656",
+      "source_name": "江西省公路水路资产管理系统-概要设计说明书.pdf",
+      "pages_total": 52,
+      "pages_parsed": 52,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRC52132834D6",
+      "source_name": "江西省公路水路资产管理系统-详细设计说明书.pdf",
+      "pages_total": 152,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRCB73F211B88",
+      "source_name": "江西省公路水路资产管理系统-需求规格说明书.pdf",
+      "pages_total": 59,
+      "pages_parsed": 59,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRC8DB7BB827C",
+      "source_name": "江西省农村公路综合管理系统-数据库设计说明书.doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC7606F9E5A1",
+      "source_name": "江西省农村公路综合管理系统-概要设计说明书.doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC3A44858ABB",
+      "source_name": "江西省农村公路综合管理系统-详细设计说明书.doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC7DCE58369F",
+      "source_name": "江西省农村公路综合管理系统-需求规格说明书.doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC10742F85BE",
+      "source_name": "建养数据库说明书.pdf",
+      "pages_total": 209,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRC3D16ADFA21",
+      "source_name": "建养概要设计说明书.pdf",
+      "pages_total": 64,
+      "pages_parsed": 64,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRCC5B5FB1751",
+      "source_name": "建养详细设计说明书.pdf",
+      "pages_total": 237,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRCC513002FA1",
+      "source_name": "江西省普通公路建养业务数据支撑系统采购项目1-需求规格说明书V1.0(1)(1) - 副本.pdf",
+      "pages_total": 131,
+      "pages_parsed": 80,
+      "parse_note": "按 DG_DOC_PAGE_LIMIT 截取前 80 页用于 MVP 索引"
+    },
+    {
+      "source_id": "SRC2C6F214419",
+      "source_name": "7.江西省普通公路财审管理系统-运维管理办法(1).doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC307793BC25",
+      "source_name": "7.江西省普通公路财审管理系统-运维管理办法(2).doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRCF85896F7CE",
+      "source_name": "7.江西省普通公路财审管理系统-运维管理办法.doc",
+      "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"
+    },
+    {
+      "source_id": "SRC6A9F6E1DA8",
+      "source_name": "1.需求说明书.pdf",
+      "pages_total": 72,
+      "pages_parsed": 72,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRCB64044FC28",
+      "source_name": "2.概要设计说明书.pdf",
+      "pages_total": 47,
+      "pages_parsed": 47,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRC3F65124CE9",
+      "source_name": "3.详细设计说明书.pdf",
+      "pages_total": 77,
+      "pages_parsed": 77,
+      "parse_note": ""
+    },
+    {
+      "source_id": "SRCE4DA335922",
+      "source_name": "5.数据库设计说明书.pdf",
+      "pages_total": 20,
+      "pages_parsed": 20,
+      "parse_note": ""
+    }
+  ]
+}

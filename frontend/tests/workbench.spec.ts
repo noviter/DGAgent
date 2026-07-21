@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test'
+
+test('主场景可生成、查看、导出并审核服务卡', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '从业务问题到数据服务' })).toBeVisible()
+  await page.getByTestId('question-input').fill('我要开展农村公路项目省级补助资金使用监督，请帮我发现所需数据，并设计一个数据服务。')
+  await page.getByTestId('analyze-button').click()
+  await expect(page.getByTestId('service-card')).toBeVisible()
+  await expect(page.getByTestId('service-card').getByText('GLCSGL.XM_ZJBF', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('service-card').getByText('GLNCGL.GCGL_NCYB', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('agent-timeline')).toContainText('fact_validation')
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出 Markdown' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/\.md$/)
+
+  await page.getByText('证据链图谱').first().click()
+  await expect(page.getByTestId('evidence-graph')).toBeVisible()
+
+  await page.getByText('语义映射审核').first().click()
+  await expect(page.getByText('批准只代表人工确认当前候选')).toBeVisible()
+  await page.getByRole('button', { name: '确认' }).first().click()
+  await expect(page.getByText('approved').first()).toBeVisible()
+})
+
+test('超出范围问题拒绝虚假排名', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('question-input').fill('哪个地市今年资金使用最差？')
+  await page.getByTestId('analyze-button').click()
+  await expect(page.getByTestId('scenario-summary')).toContainText('拒绝生成真实排名')
+  await page.getByRole('tab', { name: '能力边界' }).click()
+  await expect(page.getByText(/没有真实金额/)).toBeVisible()
+})
+
+test('导入管理显示真实统计与 fixture 边界', async ({ page }) => {
+  await page.goto('/imports')
+  await page.getByRole('button', { name: '登记当前解析快照' }).click()
+  await expect(page.getByTestId('import-job')).toContainText('3275')
+  await expect(page.getByTestId('import-job')).toContainText('未发现，已如实记录')
+})

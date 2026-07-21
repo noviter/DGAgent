@@ -1,0 +1,98 @@
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(body || `HTTP ${response.status}`)
+  }
+  return response.json() as Promise<T>
+}
+
+export const api = {
+  analyze(question: string, targetUser: string) {
+    return request<{ run_id: string; status: string; stream_url: string; result_url: string }>('/api/v1/questions/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ question, target_user: targetUser, mode: 'service_discovery' }),
+    })
+  },
+  getRun(runId: string) {
+    return request<{ run_id: string; status: string; scenario_type: string; result: AgentResult; error_message: string }>(`/api/v1/runs/${runId}`)
+  },
+  reviewMapping(mappingId: string, decision: 'approved' | 'rejected', comment = '') {
+    return request(`/api/v1/mappings/${mappingId}/review`, {
+      method: 'POST',
+      headers: { 'X-User-Role': 'reviewer' },
+      body: JSON.stringify({ decision, comment, reviewer: '演示审核人员' }),
+    })
+  },
+  createImport(file?: File, execute = false) {
+    const body = file ? new FormData() : undefined
+    if (file) body?.append('file', file)
+    return fetch(`${API_BASE}/api/v1/imports?execute=${execute}`, {
+      method: 'POST',
+      headers: { 'X-User-Role': 'admin' },
+      body,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error(await response.text())
+      return response.json()
+    })
+  },
+  getImport(jobId: string) {
+    return request(`/api/v1/imports/${jobId}`)
+  },
+  exportUrl(cardId: string, format: 'markdown' | 'json') {
+    return `${API_BASE}/api/v1/service-cards/${cardId}/export?format=${format}`
+  },
+  eventUrl(runId: string) {
+    return `${API_BASE}/api/v1/runs/${runId}/events`
+  },
+}
+
+export interface AgentStep {
+  sequence: number
+  step: string
+  status: string
+  message: string
+  payload: Record<string, unknown>
+}
+
+export interface GraphNode {
+  id: string
+  type: string
+  label: string
+  evidence_id?: string
+  properties?: Record<string, unknown>
+}
+
+export interface GraphEdge {
+  id: string
+  source: string
+  target: string
+  relation: string
+  confidence_level: 'A' | 'B' | 'C'
+  basis: string
+  evidence_ids: string[]
+  human_confirmation_status: string
+  line_style: 'solid' | 'dashed'
+}
+
+export interface AgentResult {
+  question_interpretation?: Record<string, unknown>
+  scenario?: Record<string, string>
+  matched_concepts?: Array<Record<string, string>>
+  matched_matters?: Array<Record<string, unknown>>
+  service_card?: Record<string, any> | null
+  evidence_chain?: { nodes: GraphNode[]; edges: GraphEdge[] }
+  resources?: Array<Record<string, any>>
+  join_anchors?: Array<Record<string, any>>
+  business_confirmations?: string[]
+  source_evidence?: Array<Record<string, any>>
+  capability_boundary?: string[]
+  data_provenance?: Record<string, any>
+  model_mode?: string
+  validation?: { passed: boolean; errors: string[] }
+}

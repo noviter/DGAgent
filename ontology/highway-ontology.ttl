@@ -1,0 +1,76 @@
+@prefix hwy: <https://example.org/highway#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/highway> a owl:Ontology .
+
+hwy:Department a owl:Class .
+hwy:Duty a owl:Class .
+hwy:BusinessMatter a owl:Class .
+hwy:Workflow a owl:Class .
+hwy:ProcessNode a owl:Class .
+hwy:ActorRole a owl:Class .
+hwy:InformationSystem a owl:Class .
+hwy:DataResource a owl:Class .
+hwy:DataTable a owl:Class .
+hwy:DataField a owl:Class .
+hwy:BusinessConcept a owl:Class .
+hwy:MasterDataAnchor a owl:Class .
+hwy:EvidenceSource a owl:Class .
+hwy:Project a owl:Class .
+hwy:ConstructionProject a owl:Class ; rdfs:subClassOf hwy:Project .
+hwy:MaintenanceProject a owl:Class ; rdfs:subClassOf hwy:Project .
+hwy:Plan a owl:Class .
+hwy:Fund a owl:Class .
+hwy:Asset a owl:Class .
+hwy:Route a owl:Class .
+hwy:RoadSection a owl:Class .
+hwy:Bridge a owl:Class .
+hwy:Tunnel a owl:Class .
+hwy:Organization a owl:Class .
+hwy:AdministrativeDivision a owl:Class .
+hwy:BusinessQuestion a owl:Class .
+hwy:Scenario a owl:Class .
+hwy:DataNeed a owl:Class .
+hwy:EvidenceChain a owl:Class .
+hwy:CandidateRelation a owl:Class .
+hwy:DataService a owl:Class .
+hwy:InputParameter a owl:Class .
+hwy:OutputAttribute a owl:Class .
+hwy:Constraint a owl:Class .
+hwy:BusinessConfirmation a owl:Class .
+
+hwy:departmentResponsibleForMatter a owl:ObjectProperty ; rdfs:domain hwy:Department ; rdfs:range hwy:BusinessMatter .
+hwy:matterHasWorkflow a owl:ObjectProperty ; rdfs:domain hwy:BusinessMatter ; rdfs:range hwy:Workflow .
+hwy:workflowHasNode a owl:ObjectProperty ; rdfs:domain hwy:Workflow ; rdfs:range hwy:ProcessNode .
+hwy:nodePerformedByRole a owl:ObjectProperty ; rdfs:domain hwy:ProcessNode ; rdfs:range hwy:ActorRole .
+hwy:nodeProducesData a owl:ObjectProperty .
+hwy:matterSupportedBySystem a owl:ObjectProperty .
+hwy:systemContainsResource a owl:ObjectProperty ; rdfs:domain hwy:InformationSystem ; rdfs:range hwy:DataResource .
+hwy:resourceImplementedByTable a owl:ObjectProperty ; rdfs:domain hwy:DataResource ; rdfs:range hwy:DataTable .
+hwy:tableContainsField a owl:ObjectProperty ; rdfs:domain hwy:DataTable ; rdfs:range hwy:DataField .
+hwy:fieldMapsToConcept a owl:ObjectProperty ; rdfs:domain hwy:DataField ; rdfs:range hwy:BusinessConcept .
+hwy:resourceDescribesObject a owl:ObjectProperty .
+hwy:candidateJoinBy a owl:ObjectProperty .
+hwy:questionMatchesMatter a owl:ObjectProperty .
+hwy:questionRequiresObject a owl:ObjectProperty .
+hwy:scenarioRequiresResource a owl:ObjectProperty .
+hwy:serviceHasInput a owl:ObjectProperty .
+hwy:serviceHasOutput a owl:ObjectProperty .
+hwy:claimSupportedByEvidence a owl:ObjectProperty .
+hwy:relationSource a owl:ObjectProperty .
+hwy:relationTarget a owl:ObjectProperty .
+
+hwy:digitalStatus a owl:DatatypeProperty .
+hwy:evidenceId a owl:DatatypeProperty .
+hwy:confidenceLevel a owl:DatatypeProperty .
+hwy:relationBasis a owl:DatatypeProperty .
+hwy:relationPredicate a owl:DatatypeProperty .
+hwy:humanConfirmationStatus a owl:DatatypeProperty .
+hwy:tableName a owl:DatatypeProperty .
+hwy:fieldDescription a owl:DatatypeProperty .
+hwy:sharingType a owl:DatatypeProperty .
+hwy:openType a owl:DatatypeProperty .
+hwy:nodeOrder a owl:DatatypeProperty .
