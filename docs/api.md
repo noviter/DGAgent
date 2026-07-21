@@ -2,6 +2,19 @@
 
 基础地址：`http://127.0.0.1:8000/api/v1`。完整交互式 Schema 见 `/docs`。
 
+## 登录认证
+
+除 `/health` 和 `/auth/login` 外，`/api/v1` 主线接口都需要 `Authorization: Bearer <token>`。默认演示账号来自 `.env.example`：
+
+```json
+{
+  "username": "demo",
+  "password": "DGAgent@2026"
+}
+```
+
+`POST /auth/login` 返回 `access_token`，同时写入 HttpOnly cookie。浏览器工作台会自动保存 token；普通 API 请求使用 `Authorization` 头，SSE 和导出链接使用登录 cookie。
+
 ## 健康检查
 
 `GET /health`
@@ -11,6 +24,8 @@
 ## 提交问题
 
 `POST /questions/analyze`
+
+请求头：`Authorization: Bearer <token>`。
 
 ```json
 {
@@ -76,7 +91,7 @@ MVP 要求 `run_id`，只返回已经过该次事实校验的图。接口不接�
 
 `POST /mappings/{mapping_id}/review`
 
-请求头：`X-User-Role: reviewer` 或 `admin`。
+请求头：`Authorization: Bearer <token>`，以及 `X-User-Role: reviewer` 或 `admin`。
 
 ```json
 {
@@ -93,7 +108,7 @@ MVP 要求 `run_id`，只返回已经过该次事实校验的图。接口不接�
 
 `POST /imports?execute=false`
 
-请求头：`X-User-Role: admin`。可使用 multipart 的 `file` 上传 XLS/XLSX/DOC/DOCX/PDF/ZIP。`execute=false` 只暂存并登记当前快照；`execute=true` 后台重建真实资料产物。
+请求头：`Authorization: Bearer <token>`，以及 `X-User-Role: admin`。可使用 multipart 的 `file` 上传 XLS/XLSX/DOC/DOCX/PDF/ZIP。`execute=false` 只暂存并登记当前快照；`execute=true` 后台重建真实资料产物。
 
 `GET /imports/{job_id}` 返回 pending/running/completed/failed、摘要和错误。
 
@@ -117,6 +132,7 @@ MVP 要求 `run_id`，只返回已经过该次事实校验的图。接口不接�
 |---:|---|
 | 200 | 成功 |
 | 400 | ZIP 内容或输入不安全/不可用 |
+| 401 | 未登录、token 无效或账号密码错误 |
 | 403 | 角色无权修改审核或导入状态 |
 | 404 | 运行、资源、映射、导入或服务卡不存在 |
 | 413 | 上传或解压内容超限 |

@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, File, Header, HTTPException, Query, Response, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -22,10 +22,14 @@ from backend.app.models.db_models import AgentEvent, AgentRun, ImportJob, Mappin
 from backend.app.schemas.service import (
     AnalyzeQuestionRequest,
     AnalyzeQuestionResponse,
+    AuthenticatedUser,
     GraphPathRequestV1,
+    LoginRequest,
+    LoginResponse,
     MappingReviewRequest,
     RunResult,
 )
+from backend.app.services.auth_service import authenticate, create_access_token, verify_access_token
 from backend.app.services.repository import KnowledgeRepository
 
 
@@ -45,11 +49,53 @@ def require_roles(*allowed_roles: str):
     return dependency
 
 
+def require_auth(
+    authorization: str = Header(default="", alias="Authorization"),
+    access_token: str = Query(default=""),
+    cookie_token: str = Cookie(default="", alias="dgagent_access_token"),
+) -> AuthenticatedUser:
+    token = access_token.strip() or cookie_token.strip()
+    if not token and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    username = verify_access_token(get_settings(), token) if token else None
+    if not username:
+        raise HTTPException(status_code=401, detail="请先登录后再访问智能体工作台")
+    return AuthenticatedUser(username=username)
+
+
+@router.post("/auth/login", response_model=LoginResponse)
+def login(payload: LoginRequest, response: Response) -> LoginResponse:
+    settings = get_settings()
+    if not authenticate(settings, payload.username, payload.password):
+        raise HTTPException(status_code=401, detail="账号或密码不正确")
+    token, ttl_seconds = create_access_token(settings, payload.username)
+    response.set_cookie(
+        key="dgagent_access_token",
+        value=token,
+        max_age=ttl_seconds,
+        httponly=True,
+        samesite="lax",
+    )
+    return LoginResponse(access_token=token, expires_in=ttl_seconds, username=payload.username)
+
+
+@router.post("/auth/logout")
+def logout(response: Response) -> dict:
+    response.delete_cookie(key="dgagent_access_token")
+    return {"status": "ok"}
+
+
+@router.get("/auth/me", response_model=AuthenticatedUser)
+def current_user(user: AuthenticatedUser = Depends(require_auth)) -> AuthenticatedUser:
+    return user
+
+
 @router.post("/questions/analyze", response_model=AnalyzeQuestionResponse)
 def analyze_question(
     payload: AnalyzeQuestionRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
 ) -> AnalyzeQuestionResponse:
     run_id = f"run_{uuid.uuid4().hex}"
     run = AgentRun(id=run_id, question=payload.question, target_user=payload.target_user, status="running")
@@ -66,7 +112,11 @@ def analyze_question(
 
 
 @router.get("/runs/{run_id}", response_model=RunResult)
-def get_run(run_id: str, db: Session = Depends(get_db)) -> RunResult:
+def get_run(
+    run_id: str,
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> RunResult:
     run = db.get(AgentRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="运行记录不存在")
@@ -82,7 +132,11 @@ def get_run(run_id: str, db: Session = Depends(get_db)) -> RunResult:
 
 
 @router.get("/runs/{run_id}/events")
-def get_run_events(run_id: str, db: Session = Depends(get_db)) -> StreamingResponse:
+def get_run_events(
+    run_id: str,
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> StreamingResponse:
     run = db.get(AgentRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="运行记录不存在")
@@ -120,7 +174,11 @@ def get_run_events(run_id: str, db: Session = Depends(get_db)) -> StreamingRespo
 
 
 @router.get("/resources/{resource_id}")
-def get_resource(resource_id: str, repo: KnowledgeRepository = Depends(get_repository)) -> dict:
+def get_resource(
+    resource_id: str,
+    repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
     resource = repo.get_resource(resource_id)
     if not resource:
         raise HTTPException(status_code=404, detail="资源不存在于图谱白名单")
@@ -130,7 +188,11 @@ def get_resource(resource_id: str, repo: KnowledgeRepository = Depends(get_repos
 
 
 @router.post("/graph/paths")
-def graph_paths(payload: GraphPathRequestV1, db: Session = Depends(get_db)) -> dict:
+def graph_paths(
+    payload: GraphPathRequestV1,
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
     if not payload.run_id:
         raise HTTPException(status_code=422, detail="MVP 图谱路径查询需要 run_id，以保证路径与一次事实校验结果一致")
     run = db.get(AgentRun, payload.run_id)
@@ -153,6 +215,7 @@ def review_mapping(
     payload: MappingReviewRequest,
     db: Session = Depends(get_db),
     repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
     _role: str = Depends(require_roles("reviewer", "admin")),
 ) -> dict:
     if not (mapping_id in repo.mapping_by_id or mapping_id.startswith("ANC")):
@@ -187,6 +250,7 @@ async def create_import(
     execute: bool = Query(default=False),
     db: Session = Depends(get_db),
     repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
     _role: str = Depends(require_roles("admin")),
 ) -> dict:
     job_id = f"import_{uuid.uuid4().hex}"
@@ -235,7 +299,11 @@ async def create_import(
 
 
 @router.get("/imports/{job_id}")
-def get_import(job_id: str, db: Session = Depends(get_db)) -> dict:
+def get_import(
+    job_id: str,
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
     job = db.get(ImportJob, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="导入任务不存在")
@@ -251,7 +319,11 @@ def get_import(job_id: str, db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/service-cards/{card_id}")
-def get_service_card(card_id: str, db: Session = Depends(get_db)) -> dict:
+def get_service_card(
+    card_id: str,
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
     card = db.get(ServiceCardRecord, card_id)
     if not card:
         raise HTTPException(status_code=404, detail="数据服务卡不存在")
@@ -259,7 +331,12 @@ def get_service_card(card_id: str, db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/service-cards/{card_id}/export")
-def export_service_card(card_id: str, format: str = Query(default="markdown", pattern="^(markdown|json)$"), db: Session = Depends(get_db)) -> Any:
+def export_service_card(
+    card_id: str,
+    format: str = Query(default="markdown", pattern="^(markdown|json)$"),
+    db: Session = Depends(get_db),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> Any:
     card = db.get(ServiceCardRecord, card_id)
     if not card:
         raise HTTPException(status_code=404, detail="数据服务卡不存在")

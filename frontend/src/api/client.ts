@@ -1,18 +1,58 @@
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
+const TOKEN_KEY = 'dgagent.access_token'
+
+function getAuthToken(): string {
+  return localStorage.getItem(TOKEN_KEY) || ''
+}
+
+function setAuthToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+function clearAuthToken() {
+  localStorage.removeItem(TOKEN_KEY)
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getAuthToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(init?.headers || {}) },
   })
   if (!response.ok) {
     const body = await response.text()
+    if (response.status === 401) clearAuthToken()
     throw new Error(body || `HTTP ${response.status}`)
   }
   return response.json() as Promise<T>
 }
 
 export const api = {
+  getAuthToken,
+  clearAuthToken,
+  async logout() {
+    try {
+      await fetch(`${API_BASE}/api/v1/auth/logout`, { method: 'POST', credentials: 'include' })
+    } finally {
+      clearAuthToken()
+    }
+  },
+  async login(username: string, password: string) {
+    const result = await request<{ access_token: string; expires_in: number; username: string }>('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    })
+    setAuthToken(result.access_token)
+    return result
+  },
+  me() {
+    return request<{ username: string }>('/api/v1/auth/me')
+  },
   analyze(question: string, targetUser: string) {
     return request<{ run_id: string; status: string; stream_url: string; result_url: string }>('/api/v1/questions/analyze', {
       method: 'POST',
@@ -34,9 +74,11 @@ export const api = {
     if (file) body?.append('file', file)
     return fetch(`${API_BASE}/api/v1/imports?execute=${execute}`, {
       method: 'POST',
-      headers: { 'X-User-Role': 'admin' },
+      credentials: 'include',
+      headers: { ...authHeaders(), 'X-User-Role': 'admin' },
       body,
     }).then(async (response) => {
+      if (response.status === 401) clearAuthToken()
       if (!response.ok) throw new Error(await response.text())
       return response.json()
     })

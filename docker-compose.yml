@@ -42,6 +42,10 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      WEB_USERNAME: ${WEB_USERNAME:-demo}
+      WEB_PASSWORD: ${WEB_PASSWORD:-DGAgent@2026}
+      WEB_TOKEN_SECRET: ${WEB_TOKEN_SECRET:-change-this-before-public-deploy}
+      WEB_TOKEN_TTL_MINUTES: ${WEB_TOKEN_TTL_MINUTES:-720}
     ports:
       - "8000:8000"
     depends_on:

@@ -57,6 +57,7 @@ docs/             架构、API、测试报告和演示脚本
 要求 Python 3.11+、Node.js 20+。先确认同一个 Python 解释器包含项目依赖：
 
 ```powershell
+Copy-Item .env.example .env
 python -m pip install -r requirements.txt
 python data_pipeline/process_all.py
 python -m alembic upgrade head
@@ -76,6 +77,8 @@ npm run dev
 - OpenAPI：`http://127.0.0.1:8000/docs`
 - 健康检查：`http://127.0.0.1:8000/api/v1/health`
 
+默认演示网页登录账号：`demo`，密码：`DGAgent@2026`。提交公开链接前应在 `.env` 中修改 `WEB_USERNAME`、`WEB_PASSWORD` 和 `WEB_TOKEN_SECRET`。
+
 本地默认使用 `data/app.db` 作为可运行降级数据库；Compose 环境使用 PostgreSQL。图谱查询在本地使用已验证的 RDF/内存索引，Compose 启动时会把 `data/graph/highway-knowledge.ttl` 加载到 Fuseki。
 
 ## 数据导入
@@ -89,13 +92,14 @@ python data_pipeline/process_all.py
 登记当前解析快照：
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/imports -Headers @{"X-User-Role"="admin"}
+$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/login -ContentType "application/json" -Body '{"username":"demo","password":"DGAgent@2026"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/imports -Headers @{"Authorization"="Bearer $($login.access_token)"; "X-User-Role"="admin"}
 ```
 
 上传并后台重建（支持 XLS/XLSX/DOC/DOCX/PDF/ZIP）：
 
 ```powershell
-curl.exe -H "X-User-Role: admin" -F "file=@D:\path\materials.zip" "http://127.0.0.1:8000/api/v1/imports?execute=true"
+curl.exe -H "Authorization: Bearer $($login.access_token)" -H "X-User-Role: admin" -F "file=@D:\path\materials.zip" "http://127.0.0.1:8000/api/v1/imports?execute=true"
 ```
 
 ZIP 只提取支持的资料类型，拒绝绝对路径、`..` 路径和超过 `MAX_UPLOAD_BYTES` 的压缩内容。上传资料保存在 `data/imports/<job_id>/`，会在下一次管道运行中进入真实来源清单。

@@ -1,65 +1,84 @@
 from __future__ import annotations
 
 
+def auth_headers(client) -> dict[str, str]:
+    response = client.post("/api/v1/auth/login", json={"username": "demo", "password": "DGAgent@2026"})
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
 def test_required_api_endpoints_and_exports(client, repo) -> None:
     health = client.get("/api/v1/health")
     assert health.status_code == 200
     assert health.json()["fields"] == 3275
+    headers = auth_headers(client)
 
     response = client.post(
         "/api/v1/questions/analyze",
         json={"question": "养护工程从规划项目库到竣工需要哪些数据资源？", "target_user": "养护技术服务处", "mode": "service_discovery"},
+        headers=headers,
     )
     assert response.status_code == 200
     run_id = response.json()["run_id"]
-    run = client.get(f"/api/v1/runs/{run_id}")
+    run = client.get(f"/api/v1/runs/{run_id}", headers=headers)
     assert run.status_code == 200
     result = run.json()["result"]
     card_id = result["service_card"]["id"]
 
-    events = client.get(f"/api/v1/runs/{run_id}/events")
+    token = headers["Authorization"].removeprefix("Bearer ")
+    events = client.get(f"/api/v1/runs/{run_id}/events?access_token={token}")
     assert events.status_code == 200
     assert "event: agent_step" in events.text and "event: done" in events.text
 
     resource_id = result["service_card"]["source_resources"][0]["resource_id"]
-    resource = client.get(f"/api/v1/resources/{resource_id}")
+    resource = client.get(f"/api/v1/resources/{resource_id}", headers=headers)
     assert resource.status_code == 200 and resource.json()["fields"]
 
-    paths = client.post("/api/v1/graph/paths", json={"run_id": run_id, "confidence_levels": ["A", "B"], "max_depth": 8})
+    paths = client.post("/api/v1/graph/paths", json={"run_id": run_id, "confidence_levels": ["A", "B"], "max_depth": 8}, headers=headers)
     assert paths.status_code == 200 and paths.json()["edges"]
 
-    card = client.get(f"/api/v1/service-cards/{card_id}")
+    card = client.get(f"/api/v1/service-cards/{card_id}", headers=headers)
     assert card.status_code == 200
-    markdown = client.get(f"/api/v1/service-cards/{card_id}/export?format=markdown")
+    markdown = client.get(f"/api/v1/service-cards/{card_id}/export?format=markdown", headers=headers)
     assert markdown.status_code == 200 and "## 来源表" in markdown.text
-    exported_json = client.get(f"/api/v1/service-cards/{card_id}/export?format=json")
+    exported_json = client.get(f"/api/v1/service-cards/{card_id}/export?format=json", headers=headers)
     assert exported_json.status_code == 200 and exported_json.json()["id"] == card_id
 
     mapping_id = next(iter(repo.mapping_by_id))
     review = client.post(
         f"/api/v1/mappings/{mapping_id}/review",
         json={"decision": "approved", "comment": "测试确认"},
-        headers={"X-User-Role": "reviewer"},
+        headers={**headers, "X-User-Role": "reviewer"},
     )
     assert review.status_code == 200 and review.json()["human_confirmation_status"] == "confirmed"
 
-    imported = client.post("/api/v1/imports", headers={"X-User-Role": "admin"})
+    imported = client.post("/api/v1/imports", headers={**headers, "X-User-Role": "admin"})
     assert imported.status_code == 200
-    job = client.get(imported.json()["status_url"])
+    job = client.get(imported.json()["status_url"], headers=headers)
     assert job.status_code == 200 and job.json()["summary"]["fixture_records"] == 0
 
 
 def test_unknown_resource_and_mapping_are_rejected(client) -> None:
-    assert client.get("/api/v1/resources/not-real").status_code == 404
+    headers = auth_headers(client)
+    assert client.get("/api/v1/resources/not-real", headers=headers).status_code == 404
     response = client.post(
         "/api/v1/mappings/not-real/review",
         json={"decision": "approved"},
-        headers={"X-User-Role": "reviewer"},
+        headers={**headers, "X-User-Role": "reviewer"},
     )
     assert response.status_code == 404
 
 
 def test_mutating_endpoints_require_roles(client, repo) -> None:
+    headers = auth_headers(client)
     mapping_id = next(iter(repo.mapping_by_id))
-    assert client.post(f"/api/v1/mappings/{mapping_id}/review", json={"decision": "approved"}).status_code == 403
-    assert client.post("/api/v1/imports").status_code == 403
+    assert client.post(f"/api/v1/mappings/{mapping_id}/review", json={"decision": "approved"}, headers=headers).status_code == 403
+    assert client.post("/api/v1/imports", headers=headers).status_code == 403
+
+
+def test_authentication_is_required(client) -> None:
+    client.cookies.clear()
+    assert client.get("/api/v1/health").status_code == 200
+    assert client.post("/api/v1/questions/analyze", json={"question": "测试问题", "mode": "service_discovery"}).status_code == 401
+    assert client.post("/api/v1/auth/login", json={"username": "demo", "password": "wrong"}).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=auth_headers(client)).json()["username"] == "demo"

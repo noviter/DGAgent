@@ -11,6 +11,22 @@ class AnalyzeQuestionRequest(BaseModel):
     mode: Literal["service_discovery"] = "service_discovery"
 
 
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    username: str
+
+
+class AuthenticatedUser(BaseModel):
+    username: str
+
+
 class AnalyzeQuestionResponse(BaseModel):
     run_id: str
     status: str

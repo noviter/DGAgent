@@ -20,6 +20,10 @@ class Settings(BaseModel):
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4.1-mini"
+    web_username: str = "demo"
+    web_password: str = "DGAgent@2026"
+    web_token_secret: str = "dgagent-demo-token-secret"
+    web_token_ttl_minutes: int = 720
     database_url: str = f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}"
     fuseki_url: str = "http://127.0.0.1:3030"
     fuseki_dataset: str = "highway"
@@ -36,6 +40,10 @@ def get_settings() -> Settings:
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+        web_username=os.getenv("WEB_USERNAME", "demo"),
+        web_password=os.getenv("WEB_PASSWORD", "DGAgent@2026"),
+        web_token_secret=os.getenv("WEB_TOKEN_SECRET", "dgagent-demo-token-secret"),
+        web_token_ttl_minutes=int(os.getenv("WEB_TOKEN_TTL_MINUTES", "720")),
         database_url=os.getenv("DATABASE_URL", f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}"),
         fuseki_url=os.getenv("FUSEKI_URL", "http://127.0.0.1:3030").rstrip("/"),
         fuseki_dataset=os.getenv("FUSEKI_DATASET", "highway"),
