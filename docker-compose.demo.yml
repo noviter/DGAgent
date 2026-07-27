@@ -1,0 +1,12 @@
+services:
+  ngrok:
+    image: ngrok/ngrok:alpine
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?请先在 .env 中设置 NGROK_AUTHTOKEN}
+    command: ["http", "http://frontend:80", "--log", "stdout"]
+    ports:
+      - "127.0.0.1:4040:4040"
+    depends_on:
+      frontend:
+        condition: service_started
+    restart: unless-stopped

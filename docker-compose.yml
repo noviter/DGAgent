@@ -20,7 +20,7 @@ services:
         JENA_VERSION: "6.0.0"
     command: ["--tdb2", "--update", "--loc", "databases/DB2", "/highway"]
     ports:
-      - "3030:3030"
+      - "127.0.0.1:3030:3030"
     volumes:
       - fuseki_data:/fuseki/databases
     healthcheck:
@@ -47,7 +47,7 @@ services:
       WEB_TOKEN_SECRET: ${WEB_TOKEN_SECRET:-change-this-before-public-deploy}
       WEB_TOKEN_TTL_MINUTES: ${WEB_TOKEN_TTL_MINUTES:-720}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,7 +65,7 @@ services:
       context: .
       dockerfile: deploy/frontend.Dockerfile
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       backend:
         condition: service_healthy

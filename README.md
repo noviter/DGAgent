@@ -138,6 +138,35 @@ docker compose logs --tail 100
 
 首次构建需要访问 Docker Library 基础镜像。若网络无法直连 Docker Hub，请先配置组织认可的 Docker Desktop 代理或可信镜像仓库；不要用来源不明的镜像替代。
 
+### Linux 本机临时公网演示
+
+若只需在演示期间让外部人员访问，可以使用仓库提供的 ngrok Compose 配置。该方式不要求公网 IP、域名或路由器端口映射，并保留 Agent 的 SSE 实时步骤。
+
+先在 [ngrok 控制台](https://dashboard.ngrok.com/get-started/your-authtoken)注册免费账号并复制 Agent Authtoken，然后复制并修改环境文件：
+
+```bash
+cp .env.example .env
+nano .env
+# 修改 WEB_PASSWORD、WEB_TOKEN_SECRET 和 NGROK_AUTHTOKEN，保存退出后执行：
+./scripts/demo_up.sh
+```
+
+脚本会在健康检查通过后打印公网 HTTPS 地址。演示结束后关闭全部服务，数据库命名卷会保留：
+
+```bash
+./scripts/demo_down.sh
+```
+
+如果 Docker Hub/auth.docker.io 无法连接，可以改用无需容器镜像的 Linux 原生启动：
+
+```bash
+./scripts/demo_native_setup.sh
+./scripts/demo_native_up.sh
+# 演示结束：./scripts/demo_native_down.sh
+```
+
+完整步骤、安全边界和故障检查见 [Linux 本机临时公网演示](docs/public_demo.md)。
+
 ## 演示问题
 
 1. `我要开展农村公路项目省级补助资金使用监督，请帮我发现所需数据，并设计一个数据服务。`
@@ -158,4 +187,5 @@ MVP 无模型也可完整运行。`backend/app/services/llm_provider.py` 提供 
 - [API 说明](docs/api.md)
 - [测试报告](docs/test_report.md)
 - [演示脚本](docs/demo_script.md)
+- [Linux 本机临时公网演示](docs/public_demo.md)
 - [已知限制](docs/known_issues.md)

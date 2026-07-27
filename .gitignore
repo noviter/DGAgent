@@ -6,6 +6,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .vite/
+.venv/
+.runtime/
 
 logs/
 frontend/node_modules/
