@@ -84,6 +84,21 @@ def test_organization_consultation_returns_recorded_office_matters(client) -> No
     assert result["source_evidence"]
 
 
+def test_process_consultation_returns_recorded_nodes(client) -> None:
+    headers = auth_headers(client)
+    response = client.post(
+        "/api/v1/consultations/process",
+        json={"question": "养护工程项目备案需要经过哪些步骤？"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["mode"] == "process_consultation"
+    assert result["processes"]
+    assert result["processes"][0]["nodes"]
+    assert result["source_evidence"]
+
+
 def test_mutating_endpoints_require_roles(client, repo) -> None:
     headers = auth_headers(client)
     mapping_id = next(iter(repo.mapping_by_id))

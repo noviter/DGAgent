@@ -65,6 +65,12 @@ export const api = {
       body: JSON.stringify({ question }),
     })
   },
+  consultProcess(question: string) {
+    return request<ProcessConsultationResult>('/api/v1/consultations/process', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    })
+  },
   getRun(runId: string) {
     return request<{ run_id: string; status: string; scenario_type: string; result: AgentResult; error_message: string }>(`/api/v1/runs/${runId}`)
   },
@@ -179,4 +185,38 @@ export interface OrganizationConsultationResult {
   }>
   limitations: string[]
   data_version: { uses_latest_workbook: boolean; source?: { source_name?: string; source_path?: string } }
+}
+
+export interface ProcessConsultationResult {
+  mode: 'process_consultation'
+  question: string
+  answer: string
+  processes: Array<{
+    process_id: string
+    process_name: string
+    matter_name: string
+    owner_org: string
+    parent_org: string
+    digitalized: string
+    review_status: string
+    review_issue: string
+    summary: string
+    materials: string[]
+    rules: string[]
+    nodes: Array<{
+      node_id: string
+      node_order: number | string
+      node_name: string
+      actor_role: string
+      actor_org: string
+      input_materials: string
+      output_result: string
+      rule_or_basis: string
+      evidence_id: string
+    }>
+    evidence_id: string
+  }>
+  source_evidence: OrganizationConsultationResult['source_evidence']
+  limitations: string[]
+  data_version: OrganizationConsultationResult['data_version']
 }

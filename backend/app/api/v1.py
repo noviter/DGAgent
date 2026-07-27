@@ -32,6 +32,7 @@ from backend.app.schemas.service import (
 )
 from backend.app.services.auth_service import authenticate, create_access_token, verify_access_token
 from backend.app.services.organization_consultation import OrganizationConsultationService
+from backend.app.services.process_consultation import ProcessConsultationService
 from backend.app.services.repository import KnowledgeRepository
 
 
@@ -122,6 +123,17 @@ def consult_organization(
     """Answer office-responsibility questions from the latest verified workbook."""
 
     return OrganizationConsultationService(repo).answer(payload.question)
+
+
+@router.post("/consultations/process")
+def consult_process(
+    payload: ConsultationRequest,
+    repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
+    """Answer workflow questions from recorded nodes, materials, and rules."""
+
+    return ProcessConsultationService(repo).answer(payload.question)
 
 
 @router.get("/runs/{run_id}", response_model=RunResult)
