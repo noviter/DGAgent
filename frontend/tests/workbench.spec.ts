@@ -14,7 +14,7 @@ test('主场景可生成、查看、导出并审核服务卡', async ({ page }) 
   await expect(page.getByTestId('service-card')).toBeVisible()
   await expect(page.getByTestId('service-card').getByText('GLCSGL.XM_ZJBF', { exact: true })).toBeVisible()
   await expect(page.getByTestId('service-card').getByText('GLNCGL.GCGL_NCYB', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('agent-timeline')).toContainText('fact_validation')
+  await expect(page.getByTestId('agent-timeline')).toContainText('执行事实校验')
 
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: '导出 Markdown' }).click()

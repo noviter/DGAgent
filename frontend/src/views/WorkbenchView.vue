@@ -29,6 +29,28 @@ const resources = computed(() => (store.result?.resources || []) as Array<Record
 const scenario = computed(() => store.result?.scenario || {})
 const evidence = computed(() => store.result?.source_evidence || [])
 
+const timelineDefinitions = [
+  { key: 'parse_business_question', title: '解析业务问题', description: '识别业务动作、对象、范围与能力边界。' },
+  { key: 'match_ontology_concepts', title: '匹配业务概念', description: '从公路业务本体中定位相关概念。' },
+  { key: 'find_business_matters', title: '检索业务事项', description: '查询已确认数字化的候选业务事项。' },
+  { key: 'find_evidence_paths', title: '构建证据链', description: '定位系统、资源、表、字段及其关系。' },
+  { key: 'find_join_anchors', title: '评估关联锚点', description: '识别可用关联条件并明确内部编号边界。' },
+  { key: 'build_data_service_card', title: '生成数据服务卡', description: '组织所需数据资源和服务要素。' },
+  { key: 'fact_validation', title: '执行事实校验', description: '校验表、字段、关系和来源证据。' },
+]
+
+const timelineStages = computed(() => {
+  const eventsByStep = new Map<string, typeof store.events>()
+  store.events.forEach((event) => {
+    const current = eventsByStep.get(event.step) || []
+    current.push(event)
+    eventsByStep.set(event.step, current)
+  })
+  return timelineDefinitions
+    .map((definition) => ({ ...definition, events: eventsByStep.get(definition.key) || [] }))
+    .filter((stage) => stage.events.length)
+})
+
 async function submit() {
   if (!question.value.trim()) return
   try {
@@ -81,10 +103,13 @@ onMounted(renderChart)
   <el-alert v-if="store.error" :title="store.error" type="error" show-icon class="block-gap" />
 
   <section v-if="store.events.length" class="panel block-gap" data-testid="agent-timeline">
-    <div class="section-title"><div><small>AGENT RUN</small><h2>执行时间线</h2></div><el-tag type="success">{{ store.events.length }} 个事件</el-tag></div>
-    <el-steps :active="store.events.length" finish-status="success" align-center>
-      <el-step v-for="event in store.events" :key="event.sequence" :title="event.step" :description="event.message" />
-    </el-steps>
+    <div class="section-title run-timeline-title"><div><h2>执行过程</h2><p>按业务阶段展示全部执行事件，无需横向拖动。</p></div><el-tag type="success">{{ store.events.length }} 个事件</el-tag></div>
+    <div class="run-timeline" role="list" aria-label="执行过程">
+      <article v-for="(stage, index) in timelineStages" :key="stage.key" class="run-stage" role="listitem">
+        <div class="run-stage-head"><span class="run-stage-index">{{ String(index + 1).padStart(2, '0') }}</span><div><h3>{{ stage.title }}</h3><p>{{ stage.description }}</p></div><el-tag size="small" :type="store.loading && index === timelineStages.length - 1 ? 'warning' : 'success'">{{ store.loading && index === timelineStages.length - 1 ? '执行中' : '已完成' }}</el-tag></div>
+        <ol class="run-stage-events"><li v-for="event in stage.events" :key="event.sequence">{{ event.message }}</li></ol>
+      </article>
+    </div>
   </section>
 
   <template v-if="store.result">
