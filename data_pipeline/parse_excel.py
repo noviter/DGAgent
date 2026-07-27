@@ -27,6 +27,25 @@ def _cell(row: pd.Series, name: str) -> str:
     return clean_text(row.get(name))
 
 
+def _first_cell(row: pd.Series, names: list[str]) -> str:
+    """Return the first populated value across compatible workbook headers."""
+
+    for name in names:
+        value = _cell(row, name)
+        if value:
+            return value
+    return ""
+
+
+def _append_unique_text(existing: str, value: str) -> str:
+    """Keep all responsibility clauses when one office spans several Excel blocks."""
+
+    parts = [part for part in existing.split("\n") if part]
+    if value and value not in parts:
+        parts.append(value)
+    return "\n".join(parts)
+
+
 def parse_org_workbook(path: Path, source_id: str) -> dict[str, list[dict]]:
     orgs: dict[str, dict] = {}
     matters: dict[str, dict] = {}
@@ -52,16 +71,19 @@ def parse_org_workbook(path: Path, source_id: str) -> dict[str, list[dict]]:
             matter_name = clean_text(row.get("事项"))
             if not matter_name:
                 continue
-            parent_org = clean_text(row.get(first_col)) or parent_from_sheet
+            # The newest workbook uses “处室名称” as the first column.  It is
+            # not the parent organization; in that layout the parent is encoded
+            # by the worksheet name, e.g. “规划处-交通运输厅”.
+            parent_org = parent_from_sheet if first_col == "处室名称" else clean_text(row.get(first_col)) or parent_from_sheet
             org_name = normalize_name(row.get("处室名称")) or normalize_name(sheet_name.split("-", 1)[0])
             responsibility = clean_text(row.get("职责"))
             function_type = clean_text(row.get("职能类型"))
             digitalized = clean_text(row.get("有没有数字化"))
-            process_text = clean_text(row.get("流程"))
+            process_text = _first_cell(row, ["流程", "流程/待确认问题"])
             swimlane = clean_text(row.get("泳道图"))
             systems_text = clean_text(row.get("系统（标号）"))
             basis = clean_text(row.get("流程依据"))
-            review_issue = clean_text(row.get("人工验核是否存在问题"))
+            review_issue = _first_cell(row, ["人工验核是否存在问题", "待核验问题", "待核验的问题"])
             status = clean_text(row.get("状态"))
 
             row_number = int(excel_idx) + 2
@@ -73,15 +95,21 @@ def parse_org_workbook(path: Path, source_id: str) -> dict[str, list[dict]]:
             authoritative_workflow = digitalized == "有" and bool(process_text) and not process_text.startswith("缺失")
             process_id = stable_id("PRO", matter_id, process_text[:120]) if authoritative_workflow else ""
 
-            orgs[org_id] = {
-                "org_id": org_id,
-                "org_name": org_name,
-                "org_alias": "",
-                "parent_org": parent_org,
-                "responsibility_text": responsibility,
-                "responsibility_summary": responsibility[:120],
-                "evidence_id": evidence_id,
-            }
+            existing_org = orgs.get(org_id)
+            if existing_org:
+                merged_responsibility = _append_unique_text(existing_org["responsibility_text"], responsibility)
+                existing_org["responsibility_text"] = merged_responsibility
+                existing_org["responsibility_summary"] = merged_responsibility[:300]
+            else:
+                orgs[org_id] = {
+                    "org_id": org_id,
+                    "org_name": org_name,
+                    "org_alias": "",
+                    "parent_org": parent_org,
+                    "responsibility_text": responsibility,
+                    "responsibility_summary": responsibility[:300],
+                    "evidence_id": evidence_id,
+                }
 
             system_names = split_list(systems_text)
             matters[matter_id] = {

@@ -69,6 +69,21 @@ def test_unknown_resource_and_mapping_are_rejected(client) -> None:
     assert response.status_code == 404
 
 
+def test_organization_consultation_returns_recorded_office_matters(client) -> None:
+    headers = auth_headers(client)
+    response = client.post(
+        "/api/v1/consultations/organization",
+        json={"question": "公路管理处主要负责哪些工作？"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["mode"] == "organization_consultation"
+    assert any(row["org_name"] == "公路管理处" for row in result["organizations"])
+    assert result["matched_matters"]
+    assert result["source_evidence"]
+
+
 def test_mutating_endpoints_require_roles(client, repo) -> None:
     headers = auth_headers(client)
     mapping_id = next(iter(repo.mapping_by_id))

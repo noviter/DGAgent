@@ -59,6 +59,12 @@ export const api = {
       body: JSON.stringify({ question, target_user: targetUser, mode: 'service_discovery' }),
     })
   },
+  consultOrganization(question: string) {
+    return request<OrganizationConsultationResult>('/api/v1/consultations/organization', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    })
+  },
   getRun(runId: string) {
     return request<{ run_id: string; status: string; scenario_type: string; result: AgentResult; error_message: string }>(`/api/v1/runs/${runId}`)
   },
@@ -137,4 +143,40 @@ export interface AgentResult {
   data_provenance?: Record<string, any>
   model_mode?: string
   validation?: { passed: boolean; errors: string[] }
+}
+
+export interface OrganizationConsultationResult {
+  mode: 'organization_consultation'
+  question: string
+  answer: string
+  organizations: Array<{
+    org_id: string
+    org_name: string
+    parent_org: string
+    responsibility_clauses: string[]
+    matter_total: number
+    matched_matter_count: number
+    evidence_id: string
+  }>
+  matched_matters: Array<{
+    matter_id: string
+    matter_name: string
+    function_type: string
+    digitalized: string
+    related_system_names: string
+    review_status: string
+    review_issue: string
+    evidence_id: string
+  }>
+  collaboration_note: string
+  source_evidence: Array<{
+    evidence_id: string
+    chunk_text: string
+    page_or_sheet: string
+    row_number: number | string
+    source_name: string
+    source_path: string
+  }>
+  limitations: string[]
+  data_version: { uses_latest_workbook: boolean; source?: { source_name?: string; source_path?: string } }
 }

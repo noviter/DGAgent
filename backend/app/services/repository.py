@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Iterable
 
 from backend.app.core.config import DATA_DIR
+from data_pipeline.common import stable_id
+from data_pipeline.parse_excel import parse_org_workbook
 
 
 class KnowledgeRepository:
@@ -66,6 +68,69 @@ class KnowledgeRepository:
             self.process_nodes_by_process_id.setdefault(node.get("process_id", ""), []).append(node)
         for nodes in self.process_nodes_by_process_id.values():
             nodes.sort(key=lambda row: int(row.get("node_order") or 0))
+
+        self._latest_org_snapshot: dict | None = None
+
+    def organization_consultation_snapshot(self) -> dict:
+        """Return the newest office workbook when it is available in the workspace.
+
+        The source materials directory is deliberately git-ignored.  A clone can
+        still run from the standardized CSV snapshot, while a deployment that has
+        received the newest “两清一图” workbook immediately answers from it without
+        requiring a manual re-export first.
+        """
+
+        if self._latest_org_snapshot is not None:
+            return self._latest_org_snapshot
+
+        workbook = next(
+            (
+                path
+                for path in self.data_dir.rglob("*.xlsx")
+                if path.name == "处室梳理表格.xlsx"
+            ),
+            None,
+        )
+        if workbook is None:
+            self._latest_org_snapshot = {
+                "orgs": self.orgs,
+                "matters": self.matters,
+                "processes": self.processes,
+                "process_nodes": self.process_nodes,
+                "evidence": self.evidence,
+                "source": None,
+                "is_latest_workbook": False,
+            }
+            return self._latest_org_snapshot
+
+        source_id = stable_id("SRC", str(workbook.relative_to(self.data_dir)))
+        try:
+            parsed = parse_org_workbook(workbook, source_id)
+        except Exception:
+            # A malformed replacement workbook must not make the application
+            # unavailable.  The previously validated standard snapshot remains
+            # a safe fallback until the source is corrected.
+            self._latest_org_snapshot = {
+                "orgs": self.orgs,
+                "matters": self.matters,
+                "processes": self.processes,
+                "process_nodes": self.process_nodes,
+                "evidence": self.evidence,
+                "source": None,
+                "is_latest_workbook": False,
+            }
+            return self._latest_org_snapshot
+
+        self._latest_org_snapshot = {
+            **parsed,
+            "source": {
+                "source_id": source_id,
+                "source_name": workbook.name,
+                "source_path": str(workbook.relative_to(self.data_dir)).replace("\\", "/"),
+            },
+            "is_latest_workbook": True,
+        }
+        return self._latest_org_snapshot
 
     def enrich_evidence(self, row: dict, score: float = 0.0) -> dict:
         source = self.source_by_id.get(row.get("source_id", ""), {})

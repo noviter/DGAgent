@@ -91,6 +91,16 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
 .evidence-text { white-space: pre-wrap; color: #49657a; line-height: 1.7; }
 .boundary-alert { margin-bottom: 10px; }
 
+.consultation-answer p { margin: 4px 0 18px; color: #38556c; font-size: 16px; line-height: 1.8; }
+.office-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+.office-card { min-height: 255px; }
+.office-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid #e5edef; }
+.office-card-head small { color: #0f766e; font-weight: 800; letter-spacing: .08em; }
+.office-card-head h2 { margin: 5px 0 0; font-size: 21px; }
+.office-card h3 { margin: 16px 0 8px; font-size: 13px; }
+.office-card ul { display: grid; gap: 8px; max-height: 140px; margin: 0; padding-left: 20px; overflow: auto; color: #49657a; font-size: 13px; line-height: 1.65; }
+.office-card-foot { margin: 14px 0 0; color: #7a8d9d; font-size: 11px; }
+
 .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; }
 .graph-panel { padding: 0; overflow: hidden; }
 .cytoscape { height: calc(100vh - 190px); min-height: 620px; background: radial-gradient(circle, #dbe6e9 1px, transparent 1px); background-size: 18px 18px; }

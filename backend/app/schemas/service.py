@@ -11,6 +11,10 @@ class AnalyzeQuestionRequest(BaseModel):
     mode: Literal["service_discovery"] = "service_discovery"
 
 
+class ConsultationRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=2000)
+
+
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=1, max_length=200)

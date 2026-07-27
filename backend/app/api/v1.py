@@ -23,6 +23,7 @@ from backend.app.schemas.service import (
     AnalyzeQuestionRequest,
     AnalyzeQuestionResponse,
     AuthenticatedUser,
+    ConsultationRequest,
     GraphPathRequestV1,
     LoginRequest,
     LoginResponse,
@@ -30,6 +31,7 @@ from backend.app.schemas.service import (
     RunResult,
 )
 from backend.app.services.auth_service import authenticate, create_access_token, verify_access_token
+from backend.app.services.organization_consultation import OrganizationConsultationService
 from backend.app.services.repository import KnowledgeRepository
 
 
@@ -109,6 +111,17 @@ def analyze_question(
         stream_url=f"/api/v1/runs/{run_id}/events",
         result_url=f"/api/v1/runs/{run_id}",
     )
+
+
+@router.post("/consultations/organization")
+def consult_organization(
+    payload: ConsultationRequest,
+    repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
+    """Answer office-responsibility questions from the latest verified workbook."""
+
+    return OrganizationConsultationService(repo).answer(payload.question)
 
 
 @router.get("/runs/{run_id}", response_model=RunResult)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { DataAnalysis, Connection, Files, Lock, MagicStick, SwitchButton } from '@element-plus/icons-vue'
+import { DataAnalysis, Connection, Files, Lock, MagicStick, OfficeBuilding, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { api } from './api/client'
 
@@ -88,6 +88,7 @@ async function logout() {
         <div><strong>公路数据 Agent</strong><small>证据约束 · 元数据服务</small></div>
       </div>
       <el-menu router :default-active="$route.path" class="nav-menu">
+        <el-menu-item index="/organization"><el-icon><OfficeBuilding /></el-icon><span>处室职能咨询</span></el-menu-item>
         <el-menu-item index="/"><el-icon><MagicStick /></el-icon><span>Agent 工作台</span></el-menu-item>
         <el-menu-item index="/graph"><el-icon><Connection /></el-icon><span>证据链图谱</span></el-menu-item>
         <el-menu-item index="/mappings"><el-icon><DataAnalysis /></el-icon><span>语义映射审核</span></el-menu-item>
