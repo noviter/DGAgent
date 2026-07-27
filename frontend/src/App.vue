@@ -50,8 +50,8 @@ async function logout() {
       <div class="login-brand">
         <span class="brand-mark">路</span>
         <div>
-          <strong>公路数据 Agent</strong>
-          <small>智能体网页登录</small>
+          <strong>赣交智政</strong>
+          <small>三清两图 · 政务知识服务智能体</small>
         </div>
       </div>
       <el-form class="login-form" @submit.prevent="login">
@@ -82,10 +82,10 @@ async function logout() {
     <el-icon><MagicStick /></el-icon>
   </div>
   <el-container v-else class="app-shell">
-    <el-aside width="230px" class="side-nav">
+    <el-aside class="side-nav">
       <div class="brand">
         <span class="brand-mark">路</span>
-        <div><strong>公路数据 Agent</strong><small>证据约束 · 元数据服务</small></div>
+        <div><strong>赣交智政</strong><small>三清两图 · 政务知识服务智能体</small></div>
       </div>
       <el-menu router :default-active="$route.path" class="nav-menu">
         <el-menu-item index="/organization"><el-icon><OfficeBuilding /></el-icon><span>处室职能咨询</span></el-menu-item>
