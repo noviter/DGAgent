@@ -17,14 +17,15 @@ html, body, #app { min-width: 0; min-height: 100%; }
 body { margin: 0; overflow-x: hidden; background: radial-gradient(circle at 90% 0%, #d8eeeb 0, transparent 28%), #eef4f6; }
 button, input, textarea { font: inherit; }
 code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
-.el-button--primary { color: #153c42 !important; border-color: #d79526 !important; background: #f0b866 !important; font-weight: 800; box-shadow: 0 5px 14px rgba(181, 122, 24, .2); }
-.el-button--primary:not(.is-disabled):hover, .el-button--primary:not(.is-disabled):focus { color: #153c42 !important; border-color: #c98518 !important; background: #e8a83f !important; }
-.el-button--primary.is-disabled { color: #426166 !important; border-color: #e6b864 !important; background: #f7cf83 !important; }
+.el-button--primary { color: #173f45 !important; border-color: #86a3a6 !important; background: #fff !important; font-weight: 700; box-shadow: 0 3px 10px rgba(22, 70, 77, .08); }
+.el-button--primary:not(.is-disabled):hover, .el-button--primary:not(.is-disabled):focus { color: #0a5e58 !important; border-color: #0f766e !important; background: #edf6f4 !important; }
+.el-button--primary:not(.is-disabled):active { color: #084e4a !important; border-color: #0a5e58 !important; background: #deeeeb !important; box-shadow: none; }
+.el-button--primary.is-disabled { color: #87999c !important; border-color: #d4dfe0 !important; background: #f5f7f7 !important; box-shadow: none; }
 
 .app-shell { min-width: 0; min-height: 100vh; }
 .login-shell { display: grid; min-height: 100vh; place-items: center; padding: 32px; background: linear-gradient(135deg, #0b3c46 0%, #eef4f6 58%, #f3f7f5 100%); }
 .login-panel { width: min(420px, 100%); padding: 34px; border: 1px solid #d7e5e8; border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 24px 70px rgba(9, 56, 70, .18); }
-.login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; color: #15354c; }
+.login-brand { margin-bottom: 28px; color: #15354c; }
 .login-brand strong, .login-brand small { display: block; }
 .login-brand strong { font-size: 20px; }
 .login-brand small { margin-top: 5px; color: #0f766e; font-size: 12px; font-weight: 700; }
@@ -34,8 +35,7 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
 .session-loading { display: grid; min-height: 100vh; place-items: center; color: #0f766e; font-size: 30px; }
 .side-nav { position: fixed; inset: 0 auto 0 0; z-index: 10; width: 230px; padding: 24px 14px; background: linear-gradient(180deg, #0b3c46 0%, #0c4a50 60%, #123c50 100%); color: #fff; box-shadow: 10px 0 34px rgba(10, 54, 65, .14); }
 .page-main { min-width: 0; margin-left: 230px; padding: 34px clamp(24px, 3vw, 42px) 64px; overflow: visible; }
-.brand { display: flex; align-items: center; gap: 12px; margin: 0 10px 30px; }
-.brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #f0b866, #f59e0b); color: #163a40; font-size: 22px; font-weight: 900; box-shadow: 0 8px 18px rgba(245, 158, 11, .24); }
+.brand { margin: 5px 10px 35px; }
 .brand strong, .brand small { display: block; }
 .brand strong { font-size: 16px; letter-spacing: .02em; }
 .brand small { margin-top: 4px; color: #a8d7d2; font-size: 11px; line-height: 1.45; }
@@ -226,7 +226,6 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
   .login-panel { padding: 26px 20px; }
   .side-nav { display: block; padding: 12px; }
   .brand { margin: 0 6px 10px; }
-  .brand-mark { width: 36px; height: 36px; border-radius: 11px; font-size: 19px; }
   .brand strong { font-size: 15px; }
   .brand small { font-size: 10px; }
   .nav-menu { width: 100%; }

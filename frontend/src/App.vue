@@ -48,7 +48,6 @@ async function logout() {
   <div v-if="!authenticated && !checkingSession" class="login-shell">
     <div class="login-panel">
       <div class="login-brand">
-        <span class="brand-mark">路</span>
         <div>
           <strong title="赣交智政：基于“三清两图”的交通政务知识服务智能体">赣交智政</strong>
           <small>基于“三清两图”的交通政务知识服务智能体</small>
@@ -84,7 +83,6 @@ async function logout() {
   <el-container v-else class="app-shell">
     <el-aside class="side-nav">
       <div class="brand">
-        <span class="brand-mark">路</span>
         <div><strong title="赣交智政：基于“三清两图”的交通政务知识服务智能体">赣交智政</strong></div>
       </div>
       <el-menu router :default-active="$route.path" class="nav-menu">
