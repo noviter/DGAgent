@@ -126,7 +126,7 @@ fi
 success=true
 trap - EXIT
 echo
-echo "DGAgent 已启动："
+echo "赣交智政已启动："
 echo "  公网入口：${tunnel_url}"
 echo "  本机入口：http://127.0.0.1:5173"
 echo "  运行日志：${RUNTIME_DIR}/*.log"

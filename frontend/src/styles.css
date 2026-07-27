@@ -17,9 +17,9 @@ html, body, #app { min-width: 0; min-height: 100%; }
 body { margin: 0; overflow-x: hidden; background: radial-gradient(circle at 90% 0%, #d8eeeb 0, transparent 28%), #eef4f6; }
 button, input, textarea { font: inherit; }
 code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
-.el-button--primary { color: #fff !important; border-color: #0f766e !important; background: #0f766e !important; font-weight: 700; box-shadow: 0 5px 14px rgba(15, 118, 110, .18); }
-.el-button--primary:not(.is-disabled):hover, .el-button--primary:not(.is-disabled):focus { color: #fff !important; border-color: #0a5e58 !important; background: #0a5e58 !important; }
-.el-button--primary.is-disabled { color: #fff !important; border-color: #78a9a5 !important; background: #78a9a5 !important; }
+.el-button--primary { color: #153c42 !important; border-color: #d79526 !important; background: #f0b866 !important; font-weight: 800; box-shadow: 0 5px 14px rgba(181, 122, 24, .2); }
+.el-button--primary:not(.is-disabled):hover, .el-button--primary:not(.is-disabled):focus { color: #153c42 !important; border-color: #c98518 !important; background: #e8a83f !important; }
+.el-button--primary.is-disabled { color: #426166 !important; border-color: #e6b864 !important; background: #f7cf83 !important; }
 
 .app-shell { min-width: 0; min-height: 100vh; }
 .login-shell { display: grid; min-height: 100vh; place-items: center; padding: 32px; background: linear-gradient(135deg, #0b3c46 0%, #eef4f6 58%, #f3f7f5 100%); }

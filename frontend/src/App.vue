@@ -50,8 +50,8 @@ async function logout() {
       <div class="login-brand">
         <span class="brand-mark">路</span>
         <div>
-          <strong>赣交智政</strong>
-          <small>三清两图 · 公路数据服务平台</small>
+          <strong title="赣交智政：基于“三清两图”的交通政务知识服务智能体">赣交智政</strong>
+          <small>基于“三清两图”的交通政务知识服务智能体</small>
         </div>
       </div>
       <el-form class="login-form" @submit.prevent="login">
@@ -85,7 +85,7 @@ async function logout() {
     <el-aside class="side-nav">
       <div class="brand">
         <span class="brand-mark">路</span>
-        <div><strong>赣交智政</strong><small>三清两图 · 公路数据服务平台</small></div>
+        <div><strong title="赣交智政：基于“三清两图”的交通政务知识服务智能体">赣交智政</strong></div>
       </div>
       <el-menu router :default-active="$route.path" class="nav-menu">
         <el-menu-item index="/organization"><el-icon><OfficeBuilding /></el-icon><span>处室职能咨询</span></el-menu-item>

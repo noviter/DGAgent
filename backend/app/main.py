@@ -21,7 +21,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="0.2.0",
-    description="从业务问题到数据服务：基于真实公路元数据、本体和证据链的数据服务场景发现 MVP",
+    description="基于“三清两图”的交通政务知识服务，提供职责、流程、数据资源与来源依据查询。",
     lifespan=lifespan,
 )
 

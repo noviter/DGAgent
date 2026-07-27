@@ -7,4 +7,4 @@ PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 cd "${PROJECT_DIR}"
 docker compose -f docker-compose.yml -f docker-compose.demo.yml down
 
-echo "DGAgent 和公网隧道已停止；PostgreSQL 与 Fuseki 命名卷已保留。"
+echo "赣交智政和公网隧道已停止；PostgreSQL 与 Fuseki 命名卷已保留。"

@@ -13,7 +13,7 @@ DATA_DIR = ROOT_DIR / "data"
 
 
 class Settings(BaseModel):
-    app_name: str = "公路数据服务场景发现 Agent"
+    app_name: str = "赣交智政：基于“三清两图”的交通政务知识服务智能体"
     app_env: str = "development"
     data_dir: Path = DATA_DIR
     api_prefix: str = "/api"
@@ -35,7 +35,7 @@ class Settings(BaseModel):
 def get_settings() -> Settings:
     load_dotenv(ROOT_DIR / ".env")
     return Settings(
-        app_name=os.getenv("APP_NAME", "公路数据服务场景发现 Agent"),
+        app_name=os.getenv("APP_NAME", "赣交智政：基于“三清两图”的交通政务知识服务智能体"),
         app_env=os.getenv("APP_ENV", "development"),
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),

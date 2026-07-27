@@ -36,7 +36,7 @@ ngrok_start_timeout="${ngrok_start_timeout:-300}"
 [[ "${ngrok_start_timeout}" =~ ^[1-9][0-9]*$ ]] || fail "NGROK_START_TIMEOUT_SECONDS 必须是正整数"
 
 cd "${PROJECT_DIR}"
-echo "正在构建并启动 DGAgent 与 ngrok 隧道……"
+echo "正在构建并启动赣交智政与 ngrok 隧道……"
 if ! docker compose "${COMPOSE_FILES[@]}" up --build -d; then
     echo >&2
     echo "Docker Compose 启动失败。如果日志包含 Docker Hub/auth.docker.io 超时或 EOF，" >&2
@@ -89,7 +89,7 @@ if [[ -z "${tunnel_url}" ]]; then
 fi
 
 echo
-echo "DGAgent 已可公网访问：${tunnel_url}"
+echo "赣交智政已可公网访问：${tunnel_url}"
 echo "本机入口：http://127.0.0.1:5173"
 echo "演示结束后运行：./scripts/demo_down.sh"
 echo "提示：ngrok 免费版首次访问会显示确认页，访客点击 Visit Site 即可。"

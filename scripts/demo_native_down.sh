@@ -42,4 +42,4 @@ stop_process_group ngrok "ngrok http 5173"
 stop_process_group frontend "npm run dev"
 stop_process_group backend "uvicorn backend.app.main:app"
 
-echo "原生 DGAgent 和公网隧道已停止；SQLite 数据仍保存在 data/app.db。"
+echo "赣交智政和公网隧道已停止；SQLite 数据仍保存在 data/app.db。"
