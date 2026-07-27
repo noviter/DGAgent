@@ -87,7 +87,7 @@ function laneHeaderHeight(lane: SwimlaneDetail['lanes'][number]) {
 <template>
   <section class="page-header">
     <div>
-      <small>DRAW.IO SWIMLANE</small>
+      <small>业务流程图</small>
       <h1>业务泳道图检索</h1>
       <p>按事项、处室、节点或参与主体定位跨部门业务流程，并查看原始布局还原图。</p>
     </div>
@@ -95,7 +95,7 @@ function laneHeaderHeight(lane: SwimlaneDetail['lanes'][number]) {
   </section>
 
   <section class="composer panel swimlane-composer">
-    <div class="composer-head"><strong>检索流程、处室或节点</strong><el-tag type="success">结构化 Draw.io</el-tag></div>
+    <div class="composer-head"><strong>检索流程、处室或节点</strong><el-tag type="success">流程图资料</el-tag></div>
     <el-input v-model="query" maxlength="500" show-word-limit clearable placeholder="例如：养护工程项目备案" @keyup.enter="search" />
     <div class="example-row"><span>典型问题：</span><button v-for="item in examples" :key="item" @click="ask(item)">{{ item }}</button></div>
     <div class="composer-actions"><el-button type="primary" size="large" :loading="loading" @click="search">检索泳道图</el-button><span>点击左侧结果即可定位到对应页面和流程节点。</span></div>
@@ -105,7 +105,7 @@ function laneHeaderHeight(lane: SwimlaneDetail['lanes'][number]) {
 
   <section v-if="searchResult" class="swimlane-layout block-gap">
     <aside class="panel swimlane-results">
-      <div class="section-title"><div><small>HIGH-CONFIDENCE RESULT</small><h2>高置信命中</h2></div><el-tag>{{ searchResult.items.length }} / {{ searchResult.total }}</el-tag></div>
+      <div class="section-title"><div><small>检索结果</small><h2>匹配流程</h2></div><el-tag>{{ searchResult.items.length }} / {{ searchResult.total }}</el-tag></div>
       <p class="swimlane-result-note">{{ searchResult.message }}</p>
       <div class="swimlane-result-scroll">
         <button v-for="item in searchResult.items" :key="item.diagram_id" class="swimlane-result-item" :class="{ selected: item.diagram_id === selectedId }" @click="select(item)">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { DataAnalysis, Connection, Files, Lock, MagicStick, OfficeBuilding, Operation, Share, SwitchButton } from '@element-plus/icons-vue'
+import { DataAnalysis, Connection, Files, Grid, Lock, OfficeBuilding, Operation, Share, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { api } from './api/client'
 
@@ -51,7 +51,7 @@ async function logout() {
         <span class="brand-mark">路</span>
         <div>
           <strong>赣交智政</strong>
-          <small>三清两图 · 政务知识服务智能体</small>
+          <small>三清两图 · 公路数据服务平台</small>
         </div>
       </div>
       <el-form class="login-form" @submit.prevent="login">
@@ -75,31 +75,29 @@ async function logout() {
           登录
         </el-button>
       </el-form>
-      <p class="login-footnote">提交演示账号由项目负责人单独提供。</p>
+      <p class="login-footnote">请使用项目负责人提供的演示账号登录。</p>
     </div>
   </div>
   <div v-else-if="checkingSession" class="session-loading">
-    <el-icon><MagicStick /></el-icon>
+    <el-icon><DataAnalysis /></el-icon>
   </div>
   <el-container v-else class="app-shell">
     <el-aside class="side-nav">
       <div class="brand">
         <span class="brand-mark">路</span>
-        <div><strong>赣交智政</strong><small>三清两图 · 政务知识服务智能体</small></div>
+        <div><strong>赣交智政</strong><small>三清两图 · 公路数据服务平台</small></div>
       </div>
       <el-menu router :default-active="$route.path" class="nav-menu">
         <el-menu-item index="/organization"><el-icon><OfficeBuilding /></el-icon><span>处室职能咨询</span></el-menu-item>
         <el-menu-item index="/process"><el-icon><Operation /></el-icon><span>业务流程问答</span></el-menu-item>
         <el-menu-item index="/swimlanes"><el-icon><Share /></el-icon><span>业务泳道图检索</span></el-menu-item>
-        <el-menu-item index="/"><el-icon><MagicStick /></el-icon><span>Agent 工作台</span></el-menu-item>
+        <el-menu-item index="/"><el-icon><Grid /></el-icon><span>数据服务设计</span></el-menu-item>
         <el-menu-item index="/graph"><el-icon><Connection /></el-icon><span>证据链图谱</span></el-menu-item>
         <el-menu-item index="/mappings"><el-icon><DataAnalysis /></el-icon><span>语义映射审核</span></el-menu-item>
         <el-menu-item index="/imports"><el-icon><Files /></el-icon><span>数据导入管理</span></el-menu-item>
       </el-menu>
-      <div class="boundary-note">
-        <strong>当前能力边界</strong>
-        <p>只发现元数据、流程与关系，不生成真实金额、进度、排名、风险或绩效结论。</p>
-        <el-button class="logout-button" :icon="SwitchButton" size="small" text @click="logout">退出</el-button>
+      <div class="nav-footer">
+        <el-button class="logout-button" :icon="SwitchButton" size="small" text @click="logout">退出登录</el-button>
       </div>
     </el-aside>
     <el-main class="page-main"><router-view /></el-main>

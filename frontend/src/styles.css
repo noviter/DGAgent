@@ -3,6 +3,13 @@
   color: #17324d;
   background: #eef4f6;
   font-synthesis: none;
+  --el-color-primary: #0f766e;
+  --el-color-primary-light-3: #3f918a;
+  --el-color-primary-light-5: #6faaa5;
+  --el-color-primary-light-7: #9fc3c0;
+  --el-color-primary-light-8: #bfd6d4;
+  --el-color-primary-light-9: #e2efed;
+  --el-color-primary-dark-2: #0a5e58;
 }
 
 * { box-sizing: border-box; }
@@ -10,6 +17,9 @@ html, body, #app { min-width: 0; min-height: 100%; }
 body { margin: 0; overflow-x: hidden; background: radial-gradient(circle at 90% 0%, #d8eeeb 0, transparent 28%), #eef4f6; }
 button, input, textarea { font: inherit; }
 code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
+.el-button--primary { color: #fff !important; border-color: #0f766e !important; background: #0f766e !important; font-weight: 700; box-shadow: 0 5px 14px rgba(15, 118, 110, .18); }
+.el-button--primary:not(.is-disabled):hover, .el-button--primary:not(.is-disabled):focus { color: #fff !important; border-color: #0a5e58 !important; background: #0a5e58 !important; }
+.el-button--primary.is-disabled { color: #fff !important; border-color: #78a9a5 !important; background: #78a9a5 !important; }
 
 .app-shell { min-width: 0; min-height: 100vh; }
 .login-shell { display: grid; min-height: 100vh; place-items: center; padding: 32px; background: linear-gradient(135deg, #0b3c46 0%, #eef4f6 58%, #f3f7f5 100%); }
@@ -32,15 +42,14 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
 .nav-menu { border: 0 !important; background: transparent !important; }
 .nav-menu .el-menu-item { margin: 6px 0; border-radius: 10px; color: #c9e5e2; }
 .nav-menu .el-menu-item:hover, .nav-menu .el-menu-item.is-active { color: #fff; background: rgba(255,255,255,.12); }
-.boundary-note { position: absolute; left: 20px; right: 20px; bottom: 24px; padding: 14px; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; background: rgba(1, 25, 32, .2); }
-.boundary-note strong { color: #f5c36e; font-size: 12px; }
-.boundary-note p { margin: 8px 0 0; color: #c7dedc; font-size: 11px; line-height: 1.65; }
-.logout-button { margin-top: 10px; color: #f5c36e !important; }
+.nav-footer { position: absolute; left: 20px; right: 20px; bottom: 24px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.16); }
+.logout-button { color: #d7ebe8 !important; }
+.logout-button:hover { color: #fff !important; background: rgba(255,255,255,.1) !important; }
 
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
 .page-header h1 { margin: 8px 0 4px; color: #15354c; font-size: 31px; letter-spacing: -.04em; }
 .page-header p { margin: 0; color: #60758a; }
-.page-header > div > small, .section-title small, .service-card-head small, .scenario-card > small, .detail-panel > small { color: #0f766e; font-weight: 800; letter-spacing: .12em; }
+.page-header > div > small, .section-title small, .service-card-head small, .scenario-card > small, .detail-panel > small { color: #0f766e; font-weight: 800; letter-spacing: .06em; }
 .header-stat { min-width: 230px; padding: 16px 18px; border-left: 4px solid #0f766e; background: rgba(255,255,255,.7); }
 .header-stat span, .header-stat strong, .header-stat small { display: block; }
 .header-stat span { color: #708399; font-size: 11px; }
@@ -189,7 +198,7 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
   .side-nav { width: 208px; padding: 20px 10px; }
   .page-main { margin-left: 208px; padding: 28px 24px 52px; }
   .brand { margin: 0 8px 24px; }
-  .boundary-note { left: 14px; right: 14px; bottom: 18px; }
+  .nav-footer { left: 14px; right: 14px; bottom: 18px; }
   .office-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .graph-layout { grid-template-columns: 1fr; }
   .cytoscape { height: 540px; min-height: 0; }
@@ -204,7 +213,8 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
   .brand { margin: 0; }
   .nav-menu { display: flex; min-width: 0; overflow-x: auto; background: transparent !important; scrollbar-width: thin; }
   .nav-menu .el-menu-item { flex: 0 0 auto; margin: 0 2px; }
-  .boundary-note { display: none; }
+  .nav-footer { top: 15px; right: 18px; bottom: auto; left: auto; padding: 0; border: 0; }
+  .nav-menu { padding-right: 92px; }
   .page-header { align-items: flex-start; flex-wrap: wrap; }
   .header-stat { min-width: min(100%, 310px); }
   .scenario-grid { grid-template-columns: repeat(2, 1fr); }

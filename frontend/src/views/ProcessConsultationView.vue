@@ -43,7 +43,7 @@ function ask(example: string) {
 <template>
   <section class="page-header">
     <div>
-      <small>BUSINESS WORKFLOW</small>
+      <small>流程查询</small>
       <h1>业务流程问答</h1>
       <p>说明行政办理的已记录流程节点、参与主体、材料线索与办理规则。</p>
     </div>
@@ -51,7 +51,7 @@ function ask(example: string) {
   </section>
 
   <section class="composer panel">
-    <div class="composer-head"><strong>请输入业务事项或流程问题</strong><el-tag type="success">无证据不补写</el-tag></div>
+    <div class="composer-head"><strong>请输入业务事项或流程问题</strong><el-tag type="success">来源可查</el-tag></div>
     <el-input v-model="question" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="例如：养护工程项目备案需要提交哪些材料？" @keyup.ctrl.enter="submit" />
     <div class="example-row"><span>典型问题：</span><button v-for="item in examples" :key="item" @click="ask(item)">{{ item }}</button></div>
     <div class="composer-actions"><el-button type="primary" size="large" :loading="loading" @click="submit">查询业务流程</el-button><span>材料、时限和退回规则仅在来源资料明确时展示。</span></div>
@@ -61,13 +61,13 @@ function ask(example: string) {
 
   <template v-if="result">
     <section class="panel block-gap consultation-answer">
-      <div class="section-title"><div><small>PROCESS ANSWER</small><h2>流程结论</h2></div><el-tag :type="result.processes.length ? 'success' : 'warning'">{{ result.processes.length ? `${result.processes.length} 个流程` : '未命中' }}</el-tag></div>
+      <div class="section-title"><div><small>查询结果</small><h2>流程说明</h2></div><el-tag :type="result.processes.length ? 'success' : 'warning'">{{ result.processes.length ? `${result.processes.length} 个流程` : '未命中' }}</el-tag></div>
       <p>{{ result.answer }}</p>
     </section>
 
     <section v-for="(process, index) in result.processes" :key="process.process_id" class="panel block-gap process-card">
       <div class="process-head">
-        <div><small>PROCESS {{ String(index + 1).padStart(2, '0') }}</small><h2>{{ process.matter_name }}</h2><p>{{ process.owner_org }}<template v-if="process.parent_org"> · {{ process.parent_org }}</template></p></div>
+        <div><small>流程 {{ String(index + 1).padStart(2, '0') }}</small><h2>{{ process.matter_name }}</h2><p>{{ process.owner_org }}<template v-if="process.parent_org"> · {{ process.parent_org }}</template></p></div>
         <div class="process-tags"><el-tag type="success">数字化：{{ process.digitalized || '未标注' }}</el-tag><el-tag v-if="process.nodes.length">{{ process.nodes.length }} 个节点</el-tag></div>
       </div>
       <el-alert v-if="process.review_issue" :title="`待核验：${process.review_issue}`" type="warning" :closable="false" show-icon class="process-alert" />
@@ -90,7 +90,7 @@ function ask(example: string) {
     </section>
 
     <section class="panel block-gap">
-      <div class="section-title"><div><small>SOURCE EVIDENCE</small><h2>来源依据</h2></div><el-tag>{{ result.source_evidence.length }} 条</el-tag></div>
+      <div class="section-title"><div><small>资料来源</small><h2>来源依据</h2></div><el-tag>{{ result.source_evidence.length }} 条</el-tag></div>
       <el-collapse><el-collapse-item v-for="item in result.source_evidence" :key="item.evidence_id" :title="`${item.source_name || '标准化快照'} · ${item.page_or_sheet || ''} · 第 ${item.row_number || '—'} 行`"><p class="evidence-text">{{ item.chunk_text }}</p></el-collapse-item></el-collapse>
       <el-alert v-for="item in result.limitations" :key="item" :title="item" type="warning" :closable="false" show-icon class="boundary-alert" />
     </section>

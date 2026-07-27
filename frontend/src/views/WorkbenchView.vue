@@ -30,7 +30,7 @@ const scenario = computed(() => store.result?.scenario || {})
 const evidence = computed(() => store.result?.source_evidence || [])
 
 const timelineDefinitions = [
-  { key: 'parse_business_question', title: '解析业务问题', description: '识别业务动作、对象、范围与能力边界。' },
+  { key: 'parse_business_question', title: '解析业务问题', description: '识别业务动作、对象、范围与适用条件。' },
   { key: 'match_ontology_concepts', title: '匹配业务概念', description: '从公路业务本体中定位相关概念。' },
   { key: 'find_business_matters', title: '检索业务事项', description: '查询已确认数字化的候选业务事项。' },
   { key: 'find_evidence_paths', title: '构建证据链', description: '定位系统、资源、表、字段及其关系。' },
@@ -89,15 +89,15 @@ onMounted(renderChart)
 
 <template>
   <section class="page-header">
-    <div><el-tag type="success" effect="dark">MVP 0.2</el-tag><h1>从业务问题到数据服务</h1><p>Agent 自动发现公路数据要素应用场景，并给出可追溯、可审核的证据链。</p></div>
-    <div class="header-stat"><span>事实模式</span><strong>真实解析元数据</strong><small>无证据即“不足以确认”</small></div>
+    <div><el-tag type="success" effect="dark">数据服务设计</el-tag><h1>从业务问题到数据服务</h1><p>围绕公路业务问题梳理所需数据，并提供可追溯、可审核的来源依据。</p></div>
+    <div class="header-stat"><span>数据口径</span><strong>已登记业务资料</strong><small>所有结论均可查看来源</small></div>
   </section>
 
   <section class="composer panel">
     <div class="composer-head"><strong>业务问题</strong><el-select v-model="targetUser" style="width: 180px"><el-option v-for="role in ['财务审计处','农村公路处','工程建设处','养护技术服务处','数据治理人员']" :key="role" :label="role" :value="role" /></el-select></div>
     <el-input v-model="question" type="textarea" :rows="4" maxlength="2000" show-word-limit placeholder="请输入一个公路业务问题" data-testid="question-input" />
     <div class="example-row"><span>示例：</span><button v-for="item in examples" :key="item" @click="question=item">{{ item }}</button></div>
-    <div class="composer-actions"><el-button type="primary" size="large" :loading="store.loading" @click="submit" data-testid="analyze-button">开始发现数据服务</el-button><span>模型不可用时自动使用确定性图谱工具降级</span></div>
+    <div class="composer-actions"><el-button type="primary" size="large" :loading="store.loading" @click="submit" data-testid="analyze-button">生成数据服务方案</el-button><span>结果基于已登记的业务资料与数据目录</span></div>
   </section>
 
   <el-alert v-if="store.error" :title="store.error" type="error" show-icon class="block-gap" />
@@ -114,22 +114,22 @@ onMounted(renderChart)
 
   <template v-if="store.result">
     <section class="scenario-grid block-gap" data-testid="scenario-summary">
-      <article class="panel scenario-card"><small>场景判断</small><h2>{{ scenario.name }}</h2><p>{{ scenario.decision }}</p><el-tag :type="scenario.boundary_classification === 'metadata_discovery' ? 'success' : 'warning'">{{ scenario.boundary_classification }}</el-tag></article>
-      <article class="panel scenario-card"><small>事实校验</small><h2>{{ store.result.validation?.passed ? '已通过' : '未通过' }}</h2><p>系统、资源、表、字段和关系已由后端白名单与证据 ID 校验。</p><el-tag type="success">0 个无证据结论</el-tag></article>
-      <article class="panel scenario-card"><small>数据来源</small><h2>{{ store.result.data_provenance?.statistics?.data_resource_fields || 0 }} 字段</h2><p>{{ store.result.data_provenance?.statistics?.business_matters || 0 }} 项事项 · {{ store.result.data_provenance?.statistics?.data_resources || 0 }} 类资源</p><el-tag>fixture {{ store.result.data_provenance?.fixture_records || 0 }}</el-tag></article>
+      <article class="panel scenario-card"><small>场景判断</small><h2>{{ scenario.name }}</h2><p>{{ scenario.decision }}</p><el-tag :type="scenario.boundary_classification === 'metadata_discovery' ? 'success' : 'warning'">{{ scenario.boundary_classification === 'metadata_discovery' ? '目录数据服务' : '需补充资料' }}</el-tag></article>
+      <article class="panel scenario-card"><small>来源校验</small><h2>{{ store.result.validation?.passed ? '已通过' : '未通过' }}</h2><p>系统、资源、表、字段和关系均已关联到登记资料。</p><el-tag type="success">来源已关联</el-tag></article>
+      <article class="panel scenario-card"><small>数据来源</small><h2>{{ store.result.data_provenance?.statistics?.data_resource_fields || 0 }} 字段</h2><p>{{ store.result.data_provenance?.statistics?.business_matters || 0 }} 项事项 · {{ store.result.data_provenance?.statistics?.data_resources || 0 }} 类资源</p><el-tag>样例数据 {{ store.result.data_provenance?.fixture_records || 0 }} 条</el-tag></article>
     </section>
 
     <section class="panel block-gap result-panel">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="数据服务卡" name="service">
           <div v-if="card" class="service-card" data-testid="service-card">
-            <div class="service-card-head"><div><small>DATA SERVICE CARD</small><h2>{{ card.service_name }}</h2><p>{{ card.business_goal }}</p></div><div><el-button @click="exportCard('markdown')">导出 Markdown</el-button><el-button @click="exportCard('json')">导出 JSON</el-button></div></div>
+            <div class="service-card-head"><div><small>数据服务方案</small><h2>{{ card.service_name }}</h2><p>{{ card.business_goal }}</p></div><div><el-button @click="exportCard('markdown')">导出 Markdown</el-button><el-button @click="exportCard('json')">导出 JSON</el-button></div></div>
             <div class="card-kv"><div><span>服务类型</span><strong>{{ card.service_type }}</strong></div><div><span>面向对象</span><strong>{{ card.target_users?.join('、') }}</strong></div><div><span>业务对象</span><strong>{{ card.business_objects?.join('、') }}</strong></div><div><span>更新周期</span><strong>{{ card.update_frequency?.join('、') }}</strong></div></div>
             <div class="card-columns"><div><h3>输入参数</h3><ul><li v-for="item in card.inputs" :key="item.business_concept"><strong>{{ item.name }}</strong><span>{{ item.candidate_fields.length }} 个候选字段</span></li></ul></div><div><h3>输出属性</h3><ul><li v-for="item in card.outputs" :key="item.business_concept"><strong>{{ item.name }}</strong><span>{{ item.source_fields.length }} 个来源字段</span></li></ul></div></div>
             <h3>来源表和字段</h3>
             <el-table :data="card.source_tables_and_fields" stripe max-height="440"><el-table-column prop="table_name" label="表名" min-width="240"><template #default="scope"><code>{{ scope.row.table_name }}</code></template></el-table-column><el-table-column prop="resource_name" label="资源" min-width="180" /><el-table-column label="关键字段" min-width="360"><template #default="scope"><el-tag v-for="field in scope.row.fields" :key="field.field_id" size="small" class="field-tag">{{ field.field_name }}</el-tag></template></el-table-column></el-table>
           </div>
-          <el-empty v-else description="不足以确认：当前问题没有可生成服务卡的证据" />
+          <el-empty v-else description="当前资料不足，暂未生成数据服务方案" />
         </el-tab-pane>
         <el-tab-pane label="数据资源" name="resources">
           <div class="resource-layout"><el-table :data="resources" stripe><el-table-column prop="system_name" label="来源系统" min-width="220" /><el-table-column prop="resource_name" label="信息资源" min-width="180" /><el-table-column prop="table_name" label="物理表" min-width="220"><template #default="scope"><code>{{ scope.row.table_name }}</code></template></el-table-column><el-table-column label="字段数" width="90"><template #default="scope">{{ scope.row.fields?.length }}</template></el-table-column><el-table-column prop="sharing_type" label="共享" width="120" /><el-table-column prop="open_type" label="开放" width="120" /></el-table><div ref="chartEl" class="resource-chart"></div></div>
@@ -139,7 +139,7 @@ onMounted(renderChart)
         </el-tab-pane>
         <el-tab-pane label="需业务确认" name="confirmations"><el-alert title="B/C 级关系不是确定事实" type="warning" show-icon :closable="false" /><ol class="confirm-list"><li v-for="item in store.result.business_confirmations" :key="item">{{ item }}</li></ol></el-tab-pane>
         <el-tab-pane label="来源证据" name="evidence"><el-collapse><el-collapse-item v-for="item in evidence" :key="item.evidence_id" :title="`${item.source_name} · ${item.page_or_sheet || ''} · ${item.evidence_id}`"><p class="evidence-text">{{ item.chunk_text }}</p></el-collapse-item></el-collapse></el-tab-pane>
-        <el-tab-pane label="能力边界" name="boundary"><el-alert v-for="item in store.result.capability_boundary" :key="item" :title="item" type="info" :closable="false" show-icon class="boundary-alert" /></el-tab-pane>
+        <el-tab-pane label="使用说明" name="boundary"><el-alert v-for="item in store.result.capability_boundary" :key="item" :title="item" type="info" :closable="false" show-icon class="boundary-alert" /></el-tab-pane>
       </el-tabs>
     </section>
   </template>

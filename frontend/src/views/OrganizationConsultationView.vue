@@ -13,7 +13,7 @@ const examples = [
   '农村公路规划由哪个处室负责？',
   '财务审计处和规划处在补助资金中各做什么？',
   '哪些处室负责普通国省道年度计划？',
-  '工程建设处的职责边界是什么？',
+  '工程建设处的职责范围是什么？',
   '高速公路管理处有哪些职责？',
   '养护技术服务处负责哪些事项？',
 ]
@@ -43,15 +43,15 @@ function ask(example: string) {
 <template>
   <section class="page-header">
     <div>
-      <small>OFFICE RESPONSIBILITY</small>
+      <small>职责查询</small>
       <h1>处室职能咨询</h1>
-      <p>查询厅机关及下属单位的职责边界、业务范围与已记录的协同线索。</p>
+      <p>查询厅机关及下属单位的职责分工、业务范围与已记录的协同线索。</p>
     </div>
     <div class="header-stat"><span>当前来源</span><strong>{{ sourceLabel }}</strong><small>{{ result?.data_version.uses_latest_workbook ? '已读取工作区最新处室表' : '使用已发布标准化快照' }}</small></div>
   </section>
 
   <section class="composer panel">
-    <div class="composer-head"><strong>请输入处室、职责或业务事项</strong><el-tag type="success">证据约束</el-tag></div>
+    <div class="composer-head"><strong>请输入处室、职责或业务事项</strong><el-tag type="success">来源可查</el-tag></div>
     <el-input v-model="question" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="例如：农村公路规划由哪个处室负责？" @keyup.ctrl.enter="submit" />
     <div class="example-row"><span>典型问题：</span><button v-for="item in examples" :key="item" @click="ask(item)">{{ item }}</button></div>
     <div class="composer-actions"><el-button type="primary" size="large" :loading="loading" @click="submit">查询处室职能</el-button><span>仅基于处室梳理表的已记录内容，不推断未登记的协同关系。</span></div>
@@ -61,7 +61,7 @@ function ask(example: string) {
 
   <template v-if="result">
     <section class="panel block-gap consultation-answer">
-      <div class="section-title"><div><small>CONSULTATION RESULT</small><h2>咨询结论</h2></div><el-tag :type="result.organizations.length ? 'success' : 'warning'">{{ result.organizations.length ? `${result.organizations.length} 个处室` : '未命中' }}</el-tag></div>
+      <div class="section-title"><div><small>查询结果</small><h2>职责说明</h2></div><el-tag :type="result.organizations.length ? 'success' : 'warning'">{{ result.organizations.length ? `${result.organizations.length} 个处室` : '未命中' }}</el-tag></div>
       <p>{{ result.answer }}</p>
       <el-alert :title="result.collaboration_note" type="info" :closable="false" show-icon />
     </section>
@@ -76,7 +76,7 @@ function ask(example: string) {
     </section>
 
     <section v-if="result.matched_matters.length" class="panel block-gap">
-      <div class="section-title"><div><small>RECORDED MATTERS</small><h2>关联职责事项</h2></div><el-tag>{{ result.matched_matters.length }} 项</el-tag></div>
+      <div class="section-title"><div><small>关联事项</small><h2>关联职责事项</h2></div><el-tag>{{ result.matched_matters.length }} 项</el-tag></div>
       <el-table :data="result.matched_matters" stripe max-height="480">
         <el-table-column prop="matter_name" label="事项" min-width="300" />
         <el-table-column prop="function_type" label="职能类型" width="110" />
@@ -87,7 +87,7 @@ function ask(example: string) {
     </section>
 
     <section class="panel block-gap">
-      <div class="section-title"><div><small>SOURCE EVIDENCE</small><h2>来源依据</h2></div><el-tag>{{ result.source_evidence.length }} 条</el-tag></div>
+      <div class="section-title"><div><small>资料来源</small><h2>来源依据</h2></div><el-tag>{{ result.source_evidence.length }} 条</el-tag></div>
       <el-collapse>
         <el-collapse-item v-for="item in result.source_evidence" :key="item.evidence_id" :title="`${item.source_name || '标准化快照'} · ${item.page_or_sheet || ''} · 第 ${item.row_number || '—'} 行`">
           <p class="evidence-text">{{ item.chunk_text }}</p>

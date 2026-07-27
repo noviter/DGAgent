@@ -47,8 +47,8 @@ onUnmounted(() => cy?.destroy())
 </script>
 
 <template>
-  <section class="page-header"><div><small>EVIDENCE GRAPH</small><h1>证据链图谱</h1><p>A 级关系为实线，B/C 级候选关系为虚线；双击节点可高亮相邻路径。</p></div><el-checkbox-group v-model="confidence"><el-checkbox-button label="A">A 级</el-checkbox-button><el-checkbox-button label="B">B 级</el-checkbox-button><el-checkbox-button label="C">C 级</el-checkbox-button></el-checkbox-group></section>
-  <div v-if="!store.result" class="panel"><el-empty description="请先在 Agent 工作台运行一个问题" /></div>
+  <section class="page-header"><div><small>证据关系</small><h1>证据链图谱</h1><p>A 级关系为实线，B/C 级候选关系为虚线；双击节点可高亮相邻路径。</p></div><el-checkbox-group v-model="confidence"><el-checkbox-button label="A">A 级</el-checkbox-button><el-checkbox-button label="B">B 级</el-checkbox-button><el-checkbox-button label="C">C 级</el-checkbox-button></el-checkbox-group></section>
+  <div v-if="!store.result" class="panel"><el-empty description="请先在数据服务设计页提交业务问题" /></div>
   <section v-else class="graph-layout">
     <div class="panel graph-panel"><div ref="graphEl" class="cytoscape" data-testid="evidence-graph"></div></div>
     <aside class="panel detail-panel"><small>节点详情</small><template v-if="selected"><h2>{{ selected.label }}</h2><el-descriptions :column="1" border><el-descriptions-item label="类型">{{ selected.type }}</el-descriptions-item><el-descriptions-item label="节点 ID">{{ selected.id }}</el-descriptions-item><el-descriptions-item label="证据 ID">{{ selected.evidence_id || '业务问题节点' }}</el-descriptions-item><el-descriptions-item v-if="selectedEvidence" label="来源">{{ selectedEvidence.source_name }} · {{ selectedEvidence.page_or_sheet }}</el-descriptions-item></el-descriptions><el-alert v-if="selectedEvidence" title="来源证据" type="info" :closable="false"><p class="evidence-text">{{ selectedEvidence.chunk_text }}</p></el-alert><pre>{{ selected.properties }}</pre></template><el-empty v-else description="点击节点查看详情" /></aside>

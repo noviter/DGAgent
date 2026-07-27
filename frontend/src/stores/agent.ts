@@ -20,7 +20,7 @@ export const useAgentStore = defineStore('agent', {
         this.runId = created.run_id
         await this.loadEvents()
         await this.loadRun()
-        if (!this.result) throw new Error('Agent 运行结束但未返回结果')
+        if (!this.result) throw new Error('任务已结束，但未返回结果')
       } catch (error) {
         this.error = error instanceof Error ? error.message : String(error)
         throw error
@@ -31,7 +31,7 @@ export const useAgentStore = defineStore('agent', {
     async loadRun() {
       if (!this.runId) return
       const run = await api.getRun(this.runId)
-      if (run.status === 'failed') throw new Error(run.error_message || 'Agent 分析失败')
+      if (run.status === 'failed') throw new Error(run.error_message || '任务执行失败')
       this.result = run.result
     },
     loadEvents() {
