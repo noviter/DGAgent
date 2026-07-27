@@ -17,7 +17,7 @@ GRAPH_DIR = DATA_DIR / "graph"
 VECTOR_DIR = DATA_DIR / "vector"
 
 GENERATED_PARTS = {"processed", "standard", "graph", "vector", "raw"}
-SOURCE_SUFFIXES = {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".zip"}
+SOURCE_SUFFIXES = {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".drawio", ".zip"}
 
 
 def ensure_dirs() -> None:

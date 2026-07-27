@@ -71,6 +71,12 @@ export const api = {
       body: JSON.stringify({ question }),
     })
   },
+  searchSwimlanes(query = '') {
+    return request<SwimlaneSearchResult>(`/api/v1/swimlanes?query=${encodeURIComponent(query)}&limit=100`)
+  },
+  getSwimlane(diagramId: string) {
+    return request<SwimlaneDetail>(`/api/v1/swimlanes/${encodeURIComponent(diagramId)}`)
+  },
   getRun(runId: string) {
     return request<{ run_id: string; status: string; scenario_type: string; result: AgentResult; error_message: string }>(`/api/v1/runs/${runId}`)
   },
@@ -219,4 +225,39 @@ export interface ProcessConsultationResult {
   source_evidence: OrganizationConsultationResult['source_evidence']
   limitations: string[]
   data_version: OrganizationConsultationResult['data_version']
+}
+
+export interface SwimlaneSummary {
+  diagram_id: string
+  title: string
+  page_name: string
+  source_file: string
+  owner_org: string
+  owner_parent_org: string
+  matter_id: string
+  matter_name: string
+  mapping_confidence: 'exact' | 'candidate' | 'unmapped'
+  lane_count: number
+  node_count: number
+  edge_count: number
+  canvas_width: number
+  canvas_height: number
+  evidence_id: string
+  score: number
+}
+
+export interface SwimlaneSearchResult {
+  query: string
+  total: number
+  items: SwimlaneSummary[]
+  data_version: { source_mode: string; uses_latest_workbook: boolean; diagram_files: number; aggregate_file_excluded: boolean }
+}
+
+export interface SwimlaneDetail {
+  diagram: SwimlaneSummary
+  lanes: Array<{ lane_id: string; lane_name: string; x: number; y: number; width: number; height: number; body_y?: number; body_height?: number }>
+  nodes: Array<{ node_id: string; node_type: 'activity' | 'gateway' | 'event' | 'document'; label: string; lane_id: string; x: number; y: number; width: number; height: number; style: string }>
+  edges: Array<{ edge_id: string; source_node_id: string; target_node_id: string; label: string; style: string }>
+  source_evidence: OrganizationConsultationResult['source_evidence']
+  data_version: SwimlaneSearchResult['data_version']
 }

@@ -124,6 +124,28 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
 .process-node p { margin: 7px 0 0; color: #60798c; font-size: 12px; line-height: 1.6; }
 .process-node small { display: block; margin-top: 7px; color: #8a9ba8; font-size: 10px; }
 .process-rules { margin-top: 22px; }
+.swimlane-composer .el-input { max-width: 760px; }
+.swimlane-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }
+.swimlane-results { position: sticky; top: 20px; padding: 18px; }
+.swimlane-results .section-title h2 { margin-bottom: 10px; }
+.swimlane-result-scroll { display: grid; gap: 8px; max-height: calc(100vh - 280px); overflow: auto; padding: 2px; }
+.swimlane-result-item { display: grid; gap: 5px; width: 100%; padding: 12px; border: 1px solid #dfe9ec; border-radius: 10px; background: #fff; color: #294b60; text-align: left; cursor: pointer; transition: .16s ease; }
+.swimlane-result-item:hover, .swimlane-result-item.selected { border-color: #0f766e; background: #edf8f6; box-shadow: 0 5px 14px rgba(15,118,110,.1); }
+.swimlane-result-item strong { font-size: 13px; line-height: 1.45; }
+.swimlane-result-item span { color: #587286; font-size: 11px; }
+.swimlane-result-item small { color: #899aa6; font-size: 10px; }
+.swimlane-detail { min-height: 680px; padding: 22px; overflow: hidden; }
+.swimlane-detail-head { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid #e0e9ec; }
+.swimlane-detail-head small { color: #0f766e; font-weight: 800; letter-spacing: .08em; }
+.swimlane-detail-head h2 { margin: 7px 0; font-size: 23px; }
+.swimlane-detail-head p { margin: 0; color: #698093; font-size: 12px; }
+.swimlane-canvas-wrap { max-height: 600px; margin-top: 18px; overflow: auto; border: 1px solid #dce7ea; border-radius: 12px; background: repeating-linear-gradient(0deg, #f9fcfc, #f9fcfc 19px, #f1f6f7 20px); }
+.swimlane-canvas { display: block; width: 100%; min-height: 480px; background: #fff; }
+.svg-lane-label { fill: #304e5e; font-size: 13px; font-weight: 700; }
+.svg-node-label { fill: #183a50; font-size: 12px; font-family: "Microsoft YaHei", sans-serif; }
+.svg-edge-label { fill: #476879; font-size: 11px; font-family: "Microsoft YaHei", sans-serif; }
+.swimlane-node-table, .swimlane-evidence { margin-top: 22px; }
+.swimlane-node-table h3, .swimlane-evidence h3 { margin: 0 0 10px; font-size: 14px; }
 
 .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; }
 .graph-panel { padding: 0; overflow: hidden; }
@@ -141,4 +163,7 @@ code, .inline-code { font-family: "Cascadia Code", Consolas, monospace; }
   .resource-layout { grid-template-columns: 1fr; }
   .import-uploader { grid-template-columns: 1fr; }
   .process-detail-grid { grid-template-columns: 1fr; }
+  .swimlane-layout { grid-template-columns: 1fr; }
+  .swimlane-results { position: static; }
+  .swimlane-result-scroll { max-height: 340px; }
 }

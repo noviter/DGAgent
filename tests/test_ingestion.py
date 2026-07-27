@@ -21,11 +21,11 @@ def test_real_processing_summary_uses_actual_counts() -> None:
 def test_two_clear_one_graph_parser_only_builds_authoritative_workflows() -> None:
     workbook = next(DATA_DIR.rglob("处室梳理表格.xlsx"))
     parsed = parse_org_workbook(workbook, "TEST_SOURCE")
-    assert len(parsed["matters"]) == 278
+    assert len(parsed["matters"]) == 326
     statuses = Counter(row["digitalized"] for row in parsed["matters"])
-    assert statuses == Counter({"缺失": 121, "无": 119, "有": 35, "待确认": 3})
+    assert statuses == Counter({"待确认": 103, "无": 101, "有": 80, "不纳入本次梳理范畴": 42})
     matter_by_id = {row["matter_id"]: row for row in parsed["matters"]}
-    assert len(parsed["processes"]) == 34
+    assert len(parsed["processes"]) == 80
     assert all(matter_by_id[row["matter_id"]]["digitalized"] == "有" for row in parsed["processes"])
     assert all(not matter_by_id[row["matter_id"]]["process_id"] for row in parsed["matters"] if row["digitalized"] != "有")
 
@@ -43,5 +43,5 @@ def test_resource_catalog_constraints_are_preserved(repo) -> None:
 def test_source_inventory_excludes_runtime_database_and_generated_files() -> None:
     sources = iter_source_files()
     assert sources
-    assert all(path.suffix.lower() in {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".zip"} for path in sources)
+    assert all(path.suffix.lower() in {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".drawio", ".zip"} for path in sources)
     assert all(path.name != "app.db" for path in sources)

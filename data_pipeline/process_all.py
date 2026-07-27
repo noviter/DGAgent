@@ -26,6 +26,7 @@ from data_pipeline.common import (
     write_jsonl,
 )
 from data_pipeline.parse_docx import parse_docx_chunks
+from data_pipeline.parse_drawio import map_swimlane_diagrams, parse_drawio_file
 from data_pipeline.parse_excel import enrich_system_catalog, parse_data_resource_catalog, parse_org_workbook
 from data_pipeline.parse_pdf import parse_pdf_chunks
 from data_pipeline.rdf_builder import build_rdf_graph, serialize_and_validate
@@ -54,6 +55,10 @@ def main() -> None:
     process_node_rows: list[dict] = []
     system_rows: list[dict] = []
     data_resource_rows: list[dict] = []
+    swimlane_rows: list[dict] = []
+    swimlane_lane_rows: list[dict] = []
+    swimlane_node_rows: list[dict] = []
+    swimlane_edge_rows: list[dict] = []
     evidence_rows: list[dict] = []
 
     total_sources = len(source_id_by_path)
@@ -84,6 +89,21 @@ def main() -> None:
                 evidence_rows.extend(chunks)
                 parse_notes.append({"source_id": source_id, "source_name": path.name, **meta})
                 mark_status(source_inventory, source_id, "已解析" if chunks else "需人工处理")
+            elif suffix == ".drawio":
+                if path.name == "泳道图（总）.drawio":
+                    # The total file is a navigation/export aggregate of the
+                    # department files.  Keeping it in the inventory but not
+                    # indexing it avoids doubling every workflow page.
+                    mark_status(source_inventory, source_id, "汇总校验")
+                    parse_notes.append({"source_id": source_id, "source_name": path.name, "parse_note": "部门泳道图汇总文件，不重复入库"})
+                else:
+                    parsed = parse_drawio_file(path, source_id)
+                    swimlane_rows.extend(parsed["diagrams"])
+                    swimlane_lane_rows.extend(parsed["lanes"])
+                    swimlane_node_rows.extend(parsed["nodes"])
+                    swimlane_edge_rows.extend(parsed["edges"])
+                    evidence_rows.extend(parsed["evidence"])
+                    mark_status(source_inventory, source_id, "已解析")
             elif suffix == ".doc":
                 mark_status(source_inventory, source_id, "需人工处理")
                 parse_notes.append({"source_id": source_id, "source_name": path.name, "parse_note": "旧版 .doc 文件已登记，MVP 阶段未自动转换"})
@@ -98,6 +118,10 @@ def main() -> None:
     process_rows = dedupe(process_rows, "process_id")
     process_node_rows = dedupe(process_node_rows, "node_id")
     data_resource_rows = dedupe(data_resource_rows, "field_id")
+    swimlane_rows = map_swimlane_diagrams(dedupe(swimlane_rows, "diagram_id"), matter_rows, org_rows)
+    swimlane_lane_rows = dedupe(swimlane_lane_rows, "lane_id")
+    swimlane_node_rows = dedupe(swimlane_node_rows, "node_id")
+    swimlane_edge_rows = dedupe(swimlane_edge_rows, "edge_id")
     system_rows = enrich_system_catalog(dedupe(system_rows, "system_id"), data_resource_rows, matter_rows, source_inventory)
 
     semantic_mapping_rows = build_semantic_mappings(data_resource_rows)
@@ -130,6 +154,10 @@ def main() -> None:
     write_csv(STANDARD_DIR / "process_node_standard.csv", process_node_rows)
     write_csv(STANDARD_DIR / "system_catalog_standard.csv", system_rows)
     write_csv(STANDARD_DIR / "data_resource_standard.csv", data_resource_rows)
+    write_csv(STANDARD_DIR / "swimlane_diagram_standard.csv", swimlane_rows)
+    write_csv(STANDARD_DIR / "swimlane_lane_standard.csv", swimlane_lane_rows)
+    write_csv(STANDARD_DIR / "swimlane_node_standard.csv", swimlane_node_rows)
+    write_csv(STANDARD_DIR / "swimlane_edge_standard.csv", swimlane_edge_rows)
     write_csv(STANDARD_DIR / "semantic_mapping_standard.csv", semantic_mapping_rows)
     write_csv(STANDARD_DIR / "join_anchor_standard.csv", join_anchor_rows)
     write_jsonl(STANDARD_DIR / "evidence_chunk.jsonl", evidence_rows)
@@ -151,6 +179,10 @@ def main() -> None:
         "systems": len(system_rows),
         "data_resources": unique_resource_count,
         "data_resource_fields": len(data_resource_rows),
+        "swimlane_diagrams": len(swimlane_rows),
+        "swimlane_lanes": len(swimlane_lane_rows),
+        "swimlane_nodes": len(swimlane_node_rows),
+        "swimlane_edges": len(swimlane_edge_rows),
         "digital_status_counts": digital_status_counts,
         "semantic_mappings": len(semantic_mapping_rows),
         "join_anchors": len(join_anchor_rows),
@@ -205,6 +237,7 @@ def source_type(path: Path) -> str:
         ".png": "图片",
         ".jpg": "图片",
         ".jpeg": "图片",
+        ".drawio": "Draw.io泳道图",
     }.get(suffix, suffix.lstrip(".").upper())
 
 

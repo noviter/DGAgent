@@ -34,10 +34,11 @@ from backend.app.services.auth_service import authenticate, create_access_token,
 from backend.app.services.organization_consultation import OrganizationConsultationService
 from backend.app.services.process_consultation import ProcessConsultationService
 from backend.app.services.repository import KnowledgeRepository
+from backend.app.services.swimlane_service import SwimlaneService
 
 
 router = APIRouter(prefix="/api/v1", tags=["MVP v1"])
-SUPPORTED_UPLOAD_SUFFIXES = {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".zip"}
+SUPPORTED_UPLOAD_SUFFIXES = {".xlsx", ".xls", ".docx", ".doc", ".pdf", ".drawio", ".zip"}
 
 
 def require_roles(*allowed_roles: str):
@@ -134,6 +135,28 @@ def consult_process(
     """Answer workflow questions from recorded nodes, materials, and rules."""
 
     return ProcessConsultationService(repo).answer(payload.question)
+
+
+@router.get("/swimlanes")
+def search_swimlanes(
+    query: str = Query(default="", max_length=500),
+    limit: int = Query(default=80, ge=1, le=100),
+    repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
+    return SwimlaneService(repo).search(query=query, limit=limit)
+
+
+@router.get("/swimlanes/{diagram_id}")
+def get_swimlane(
+    diagram_id: str,
+    repo: KnowledgeRepository = Depends(get_repository),
+    _user: AuthenticatedUser = Depends(require_auth),
+) -> dict:
+    result = SwimlaneService(repo).detail(diagram_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="泳道图不存在")
+    return result
 
 
 @router.get("/runs/{run_id}", response_model=RunResult)
@@ -282,7 +305,7 @@ async def create_import(
     file_name = file.filename if file and file.filename else "当前工作区材料"
     suffix = Path(file_name).suffix.lower()
     if file and suffix not in SUPPORTED_UPLOAD_SUFFIXES:
-        raise HTTPException(status_code=415, detail="不支持的文件类型；当前可导入 Excel、Word、PDF 和 ZIP")
+        raise HTTPException(status_code=415, detail="不支持的文件类型；当前可导入 Excel、Word、PDF、Draw.io 和 ZIP")
     upload_summary: dict[str, Any] = {}
     if file:
         settings = get_settings()
@@ -529,5 +552,5 @@ def _safe_extract_zip(archive: Path, destination: Path, max_uncompressed_bytes: 
                     output.write(chunk)
             extracted.append(str(relative).replace("\\", "/"))
     if not extracted:
-        raise HTTPException(status_code=400, detail="ZIP 中没有可导入的 Excel、Word 或 PDF 文件")
+        raise HTTPException(status_code=400, detail="ZIP 中没有可导入的 Excel、Word、PDF 或 Draw.io 文件")
     return extracted
