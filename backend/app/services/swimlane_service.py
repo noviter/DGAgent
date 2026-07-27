@@ -119,6 +119,36 @@ class SwimlaneService:
                     "source_name": _source_name_for_diagram(diagram_id, diagrams),
                 }
             )
+        for diagram in diagrams:
+            diagram_id = diagram.get("diagram_id", "")
+            if not diagram_id or evidence_by_diagram.get(diagram_id):
+                continue
+            lane_labels = [
+                row.get("lane_name", "")
+                for row in lanes_by_diagram.get(diagram_id, [])
+                if row.get("lane_name")
+            ]
+            node_labels = [
+                row.get("label", "")
+                for row in nodes_by_diagram.get(diagram_id, [])
+                if row.get("label")
+            ]
+            evidence_by_diagram[diagram_id] = [
+                {
+                    "evidence_id": diagram.get("evidence_id", ""),
+                    "chunk_text": "\n".join(
+                        [
+                            f"泳道图事项：{diagram.get('title', '')}",
+                            f"页面：{diagram.get('page_name', '')}",
+                            f"泳道：{'；'.join(lane_labels)}",
+                            f"节点：{' → '.join(node_labels)}",
+                        ]
+                    )[:10000],
+                    "page_or_sheet": diagram.get("page_name", ""),
+                    "row_number": diagram.get("page_index", ""),
+                    "source_name": diagram.get("source_file", ""),
+                }
+            ]
         return {
             "diagrams": diagrams,
             "lanes_by_diagram": lanes_by_diagram,
