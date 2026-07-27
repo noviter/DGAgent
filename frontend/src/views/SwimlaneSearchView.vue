@@ -24,6 +24,17 @@ const examples = [
 const sourceLabel = computed(() => !searchResult.value ? '输入事项后检索' : searchResult.value.data_version.source_mode === 'workspace_drawio' ? '工作区 Draw.io 源文件' : '已发布泳道图快照')
 const canvasWidth = computed(() => detail.value?.diagram.canvas_width || 1000)
 const canvasHeight = computed(() => detail.value?.diagram.canvas_height || 700)
+const diagramViewBox = computed(() => {
+  const elements = [...(detail.value?.lanes || []), ...(detail.value?.nodes || [])]
+  if (!elements.length) return `0 0 ${canvasWidth.value} ${canvasHeight.value}`
+
+  const minX = Math.min(...elements.map((item) => Number(item.x)))
+  const minY = Math.min(...elements.map((item) => Number(item.y)))
+  const maxX = Math.max(...elements.map((item) => Number(item.x) + Number(item.width)))
+  const maxY = Math.max(...elements.map((item) => Number(item.y) + Number(item.height)))
+  const padding = Math.max(20, Math.min(canvasWidth.value, canvasHeight.value) * 0.025)
+  return `${minX - padding} ${minY - padding} ${maxX - minX + padding * 2} ${maxY - minY + padding * 2}`
+})
 const nodeById = computed(() => new Map((detail.value?.nodes || []).map((node) => [node.node_id, node])))
 
 async function search(selectFirst = true) {
@@ -122,7 +133,7 @@ function laneHeaderHeight(lane: SwimlaneDetail['lanes'][number]) {
         <div class="swimlane-detail-head"><div><small>{{ detail.diagram.source_file }} · {{ detail.diagram.page_name }}</small><h2>{{ detail.diagram.title }}</h2><p>{{ detail.diagram.owner_org || '处室待映射' }}<template v-if="detail.diagram.owner_parent_org"> · {{ detail.diagram.owner_parent_org }}</template><template v-if="detail.diagram.matter_name"> · 已关联：{{ detail.diagram.matter_name }}</template></p></div><div class="process-tags"><el-tag type="success">{{ detail.diagram.lane_count }} 条泳道</el-tag><el-tag>{{ detail.diagram.node_count }} 个节点</el-tag></div></div>
 
         <div class="swimlane-canvas-wrap">
-          <svg class="swimlane-canvas" :viewBox="`0 0 ${canvasWidth} ${canvasHeight}`" :style="{ minWidth: `${Math.min(canvasWidth, 1500)}px` }" xmlns="http://www.w3.org/2000/svg">
+          <svg class="swimlane-canvas" :viewBox="diagramViewBox" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="`${detail.diagram.title}泳道图`" xmlns="http://www.w3.org/2000/svg">
             <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#607d8b" /></marker></defs>
             <g v-for="lane in detail.lanes" :key="lane.lane_id" class="svg-lane"><rect :x="lane.x" :y="lane.y" :width="lane.width" :height="lane.height" fill="#fff" stroke="#94a6af" stroke-width="1.4" /><rect :x="lane.x" :y="lane.y" :width="lane.width" :height="laneHeaderHeight(lane)" fill="#e9f1f2" stroke="#94a6af" stroke-width="1.4" /><text :x="Number(lane.x) + Number(lane.width) / 2" :y="Number(lane.y) + laneHeaderHeight(lane) / 2 + 5" text-anchor="middle" class="svg-lane-label">{{ lane.lane_name }}</text></g>
             <g v-for="edge in detail.edges" :key="edge.edge_id"><template v-if="edgeEndpoints(edge)"><line :x1="edgeEndpoints(edge)!.source.x" :y1="edgeEndpoints(edge)!.source.y" :x2="edgeEndpoints(edge)!.target.x" :y2="edgeEndpoints(edge)!.target.y" stroke="#607d8b" stroke-width="1.8" marker-end="url(#arrow)" /><text v-if="edge.label" :x="(edgeEndpoints(edge)!.source.x + edgeEndpoints(edge)!.target.x) / 2" :y="(edgeEndpoints(edge)!.source.y + edgeEndpoints(edge)!.target.y) / 2 - 5" class="svg-edge-label">{{ edge.label }}</text></template></g>

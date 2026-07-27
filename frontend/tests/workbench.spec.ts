@@ -47,3 +47,21 @@ test('导入管理显示真实统计与 fixture 边界', async ({ page }) => {
   await expect(page.getByTestId('import-job')).toContainText('3275')
   await expect(page.getByTestId('import-job')).toContainText('未发现，已如实记录')
 })
+
+test('泳道图完整适配容器且不产生内部滚动', async ({ page }) => {
+  await login(page)
+  await page.getByText('业务泳道图检索').first().click()
+  await page.locator('.example-row button', { hasText: '养护工程项目备案' }).click()
+  await expect(page.locator('.swimlane-canvas')).toBeVisible()
+
+  const dimensions = await page.locator('.swimlane-canvas-wrap').evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    clientHeight: element.clientHeight,
+    scrollWidth: element.scrollWidth,
+    scrollHeight: element.scrollHeight,
+    overflow: getComputedStyle(element).overflow,
+  }))
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1)
+  expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1)
+  expect(dimensions.overflow).toBe('hidden')
+})
