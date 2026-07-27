@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-from backend.app.services.repository import KnowledgeRepository, _score_text
+from backend.app.services.repository import KnowledgeRepository
 from data_pipeline.common import stable_id
 from data_pipeline.parse_drawio import map_swimlane_diagrams, parse_drawio_file
 
@@ -13,36 +14,47 @@ class SwimlaneService:
     """Search and render business swimlanes from Draw.io or a published snapshot."""
 
     _raw_cache: dict[str, tuple[tuple[tuple[str, int, int], ...], dict[str, list[dict]]]] = {}
+    DEFAULT_RESULT_LIMIT = 6
+    MAX_RESULT_LIMIT = 12
+    MIN_CONFIDENCE = 0.56
 
     def __init__(self, repo: KnowledgeRepository) -> None:
         self.repo = repo
 
-    def search(self, query: str = "", limit: int = 80) -> dict[str, Any]:
+    def search(self, query: str = "", limit: int = DEFAULT_RESULT_LIMIT) -> dict[str, Any]:
         catalog = self._catalog()
         diagrams = catalog["diagrams"]
+        normalized_query = _normalize_query(query)
+        safe_limit = max(1, min(limit, self.MAX_RESULT_LIMIT))
+        if not normalized_query:
+            return {
+                "query": query,
+                "total": 0,
+                "catalog_total": len(diagrams),
+                "items": [],
+                "data_version": catalog["data_version"],
+                "message": "请输入具体业务事项、处室或流程节点后再检索。",
+            }
+
         scored = []
         for diagram in diagrams:
-            text = " ".join(
-                [
-                    diagram.get("title", ""),
-                    diagram.get("page_name", ""),
-                    diagram.get("owner_org", ""),
-                    diagram.get("owner_parent_org", ""),
-                    diagram.get("matter_name", ""),
-                    " ".join(catalog["node_labels"].get(diagram.get("diagram_id", ""), [])),
-                    " ".join(catalog["lane_labels"].get(diagram.get("diagram_id", ""), [])),
-                ]
+            confidence, reason = _retrieval_confidence(
+                normalized_query,
+                diagram,
+                catalog["node_labels"].get(diagram.get("diagram_id", ""), []),
+                catalog["lane_labels"].get(diagram.get("diagram_id", ""), []),
             )
-            score = _score_text(query, text) if query else 1.0
-            if score > 0:
-                scored.append((score, diagram))
-        scored.sort(key=lambda item: (-item[0], item[1].get("owner_org", ""), item[1].get("page_index", 0)))
-        items = [self._summary(row, score) for score, row in scored[:limit]]
+            if confidence >= self.MIN_CONFIDENCE:
+                scored.append((confidence, reason, diagram))
+        scored.sort(key=lambda item: (-item[0], item[2].get("owner_org", ""), item[2].get("page_index", 0)))
+        items = [self._summary(row, confidence, reason) for confidence, reason, row in scored[:safe_limit]]
         return {
             "query": query,
             "total": len(scored),
+            "catalog_total": len(diagrams),
             "items": items,
             "data_version": catalog["data_version"],
+            "message": "仅展示高置信候选；可用更具体的事项名称继续收窄结果。" if items else "未找到可确认的泳道图，请补充事项、处室或关键节点。",
         }
 
     def detail(self, diagram_id: str) -> dict | None:
@@ -137,7 +149,7 @@ class SwimlaneService:
         return result
 
     @staticmethod
-    def _summary(diagram: dict, score: float) -> dict:
+    def _summary(diagram: dict, score: float, reason: str = "页面详情") -> dict:
         return {
             "diagram_id": diagram.get("diagram_id", ""),
             "title": diagram.get("title", ""),
@@ -155,6 +167,8 @@ class SwimlaneService:
             "canvas_height": _number(diagram.get("canvas_height", 0)),
             "evidence_id": diagram.get("evidence_id", ""),
             "score": round(score, 3),
+            "retrieval_confidence": _confidence_label(score),
+            "retrieval_reason": reason,
         }
 
 
@@ -178,3 +192,104 @@ def _number(value: Any) -> int | float:
         return int(numeric) if numeric.is_integer() else numeric
     except (TypeError, ValueError):
         return 0
+
+
+def _normalize_query(query: str) -> str:
+    value = "".join(ch for ch in str(query or "") if not ch.isspace() and ch not in "，。；;、？?！!（）()")
+    for phrase in [
+        "请帮我",
+        "请问",
+        "我想知道",
+        "泳道图",
+        "流程图",
+        "业务流程",
+        "流程是什么",
+        "是什么",
+        "有哪些",
+        "需要哪些",
+        "怎么办理",
+        "如何办理",
+        "怎么办",
+        "怎么做",
+        "步骤",
+        "流程",
+    ]:
+        value = value.replace(phrase, "")
+    return value
+
+
+def _retrieval_confidence(query: str, diagram: dict, node_labels: list[str], lane_labels: list[str]) -> tuple[float, str]:
+    title_score = max(
+        _phrase_similarity(query, diagram.get("title", "")),
+        _phrase_similarity(query, diagram.get("matter_name", "")),
+    )
+    if title_score >= 0.88:
+        return title_score, "事项名称/已映射事项高置信匹配"
+
+    owner_score = max(
+        _phrase_similarity(query, diagram.get("owner_org", "")),
+        _phrase_similarity(query, diagram.get("owner_parent_org", "")),
+    )
+    if owner_score >= 0.95:
+        return 0.82, "处室名称匹配"
+
+    node_score = max([_phrase_similarity(query, label) for label in node_labels] or [0.0])
+    lane_score = max([_phrase_similarity(query, label) for label in lane_labels] or [0.0])
+    if node_score >= 0.78:
+        return min(0.8, node_score * 0.88), "流程节点匹配"
+    if lane_score >= 0.8:
+        return min(0.74, lane_score * 0.84), "泳道参与主体匹配"
+    if title_score >= 0.62:
+        return title_score * 0.9, "事项名称候选匹配"
+    return 0.0, ""
+
+
+def _phrase_similarity(left: str, right: str) -> float:
+    a = _compact(left)
+    b = _compact(right)
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    if a in b or b in a:
+        return 0.98
+    ratio = SequenceMatcher(None, a, b).ratio()
+    longest_common = _longest_common_substring_length(a, b)
+    coverage = longest_common / min(len(a), len(b))
+    gram_coverage = _ngram_coverage(a, b)
+    return max(ratio, coverage * 0.9, gram_coverage)
+
+
+def _longest_common_substring_length(left: str, right: str) -> int:
+    previous = [0] * (len(right) + 1)
+    longest = 0
+    for left_char in left:
+        current = [0]
+        for index, right_char in enumerate(right, start=1):
+            value = previous[index - 1] + 1 if left_char == right_char else 0
+            current.append(value)
+            longest = max(longest, value)
+        previous = current
+    return longest
+
+
+def _ngram_coverage(query: str, candidate: str) -> float:
+    """Recognize an interrupted business phrase such as “公路工程施工许可”."""
+
+    n = 3 if len(query) >= 6 else 2
+    grams = {query[index : index + n] for index in range(0, len(query) - n + 1)}
+    if not grams:
+        return 0.0
+    return len([gram for gram in grams if gram in candidate]) / len(grams)
+
+
+def _compact(value: str) -> str:
+    return "".join(ch for ch in str(value or "") if not ch.isspace() and ch not in "，。；;、（）()")
+
+
+def _confidence_label(score: float) -> str:
+    if score >= 0.88:
+        return "高"
+    if score >= 0.7:
+        return "较高"
+    return "候选"

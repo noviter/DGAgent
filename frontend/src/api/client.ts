@@ -71,8 +71,8 @@ export const api = {
       body: JSON.stringify({ question }),
     })
   },
-  searchSwimlanes(query = '') {
-    return request<SwimlaneSearchResult>(`/api/v1/swimlanes?query=${encodeURIComponent(query)}&limit=100`)
+  searchSwimlanes(query: string, limit = 6) {
+    return request<SwimlaneSearchResult>(`/api/v1/swimlanes?query=${encodeURIComponent(query)}&limit=${limit}`)
   },
   getSwimlane(diagramId: string) {
     return request<SwimlaneDetail>(`/api/v1/swimlanes/${encodeURIComponent(diagramId)}`)
@@ -244,13 +244,17 @@ export interface SwimlaneSummary {
   canvas_height: number
   evidence_id: string
   score: number
+  retrieval_confidence: '高' | '较高' | '候选'
+  retrieval_reason: string
 }
 
 export interface SwimlaneSearchResult {
   query: string
   total: number
+  catalog_total: number
   items: SwimlaneSummary[]
   data_version: { source_mode: string; uses_latest_workbook: boolean; diagram_files: number; aggregate_file_excluded: boolean }
+  message: string
 }
 
 export interface SwimlaneDetail {

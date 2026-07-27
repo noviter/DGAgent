@@ -140,7 +140,7 @@ def consult_process(
 @router.get("/swimlanes")
 def search_swimlanes(
     query: str = Query(default="", max_length=500),
-    limit: int = Query(default=80, ge=1, le=100),
+    limit: int = Query(default=6, ge=1, le=12),
     repo: KnowledgeRepository = Depends(get_repository),
     _user: AuthenticatedUser = Depends(require_auth),
 ) -> dict:

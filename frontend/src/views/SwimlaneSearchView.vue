@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api, type SwimlaneDetail, type SwimlaneSearchResult, type SwimlaneSummary } from '../api/client'
 
@@ -21,7 +21,7 @@ const examples = [
   '公路资金绩效管理',
 ]
 
-const sourceLabel = computed(() => searchResult.value?.data_version.source_mode === 'workspace_drawio' ? '工作区 Draw.io 源文件' : '已发布泳道图快照')
+const sourceLabel = computed(() => !searchResult.value ? '输入事项后检索' : searchResult.value.data_version.source_mode === 'workspace_drawio' ? '工作区 Draw.io 源文件' : '已发布泳道图快照')
 const canvasWidth = computed(() => detail.value?.diagram.canvas_width || 1000)
 const canvasHeight = computed(() => detail.value?.diagram.canvas_height || 700)
 const nodeById = computed(() => new Map((detail.value?.nodes || []).map((node) => [node.node_id, node])))
@@ -82,7 +82,6 @@ function laneHeaderHeight(lane: SwimlaneDetail['lanes'][number]) {
   return Math.max(28, Number(lane.body_y || Number(lane.y) + 42) - Number(lane.y))
 }
 
-onMounted(() => { void search() })
 </script>
 
 <template>
@@ -92,7 +91,7 @@ onMounted(() => { void search() })
       <h1>业务泳道图检索</h1>
       <p>按事项、处室、节点或参与主体定位跨部门业务流程，并查看原始布局还原图。</p>
     </div>
-    <div class="header-stat"><span>当前来源</span><strong>{{ sourceLabel }}</strong><small>总泳道图仅校验，不重复展示</small></div>
+    <div class="header-stat"><span>当前来源</span><strong>{{ sourceLabel }}</strong><small>默认不加载全量；总泳道图仅校验</small></div>
   </section>
 
   <section class="composer panel swimlane-composer">
@@ -106,14 +105,15 @@ onMounted(() => { void search() })
 
   <section v-if="searchResult" class="swimlane-layout block-gap">
     <aside class="panel swimlane-results">
-      <div class="section-title"><div><small>SEARCH RESULT</small><h2>命中流程</h2></div><el-tag>{{ searchResult.total }}</el-tag></div>
+      <div class="section-title"><div><small>HIGH-CONFIDENCE RESULT</small><h2>高置信命中</h2></div><el-tag>{{ searchResult.items.length }} / {{ searchResult.total }}</el-tag></div>
+      <p class="swimlane-result-note">{{ searchResult.message }}</p>
       <div class="swimlane-result-scroll">
         <button v-for="item in searchResult.items" :key="item.diagram_id" class="swimlane-result-item" :class="{ selected: item.diagram_id === selectedId }" @click="select(item)">
-          <strong>{{ item.title }}</strong>
+          <div class="swimlane-result-title"><strong>{{ item.title }}</strong><el-tag size="small" :type="item.retrieval_confidence === '高' ? 'success' : 'warning'">{{ item.retrieval_confidence }}</el-tag></div>
           <span>{{ item.owner_org || '处室待映射' }}<template v-if="item.owner_parent_org"> · {{ item.owner_parent_org }}</template></span>
-          <small>{{ item.source_file }} · {{ item.lane_count }} 泳道 · {{ item.node_count }} 节点</small>
+          <small>{{ item.retrieval_reason }} · {{ item.lane_count }} 泳道 · {{ item.node_count }} 节点</small>
         </button>
-        <el-empty v-if="!searchResult.items.length" description="未找到匹配的泳道图" :image-size="80" />
+        <el-empty v-if="!searchResult.items.length" :description="searchResult.message" :image-size="80" />
       </div>
     </aside>
 

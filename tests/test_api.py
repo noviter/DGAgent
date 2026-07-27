@@ -99,13 +99,22 @@ def test_process_consultation_returns_recorded_nodes(client) -> None:
     assert result["source_evidence"]
 
 
-def test_swimlane_search_and_detail_return_structured_drawio(client) -> None:
+def test_swimlane_search_only_returns_high_confidence_subset(client, repo) -> None:
     headers = auth_headers(client)
-    response = client.get("/api/v1/swimlanes", headers=headers)
+    empty = client.get("/api/v1/swimlanes", headers=headers)
+    assert empty.status_code == 200
+    assert empty.json()["total"] == 0
+    assert empty.json()["catalog_total"] == 80
+    assert empty.json()["items"] == []
+
+    query = repo.swimlane_diagrams[0]["matter_name"]
+    response = client.get("/api/v1/swimlanes", params={"query": query}, headers=headers)
     assert response.status_code == 200
     result = response.json()
-    assert result["total"] == 80
+    assert 1 <= len(result["items"]) <= 6
+    assert result["total"] >= len(result["items"])
     first = result["items"][0]
+    assert first["retrieval_confidence"] in {"高", "较高"}
     assert first["lane_count"] > 0 and first["node_count"] > 0
     detail = client.get(f"/api/v1/swimlanes/{first['diagram_id']}", headers=headers)
     assert detail.status_code == 200
